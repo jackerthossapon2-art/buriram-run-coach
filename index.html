@@ -176,6 +176,7 @@ html.locked body{overflow:hidden}
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13.3" r="3.8"/></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 3.5h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H4.5a3 3 0 0 0 3 4M16.5 5.5h3a3 3 0 0 1-3 4M12 13v3.5M8 20.5h8M9.5 16.5h5l.5 4h-6z"/></symbol>
 <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 21.5a6.5 6.5 0 0 0 6.5-6.5c0-4.5-4-6.5-4.5-11-2.5 1.5-4 4-3.5 7-1-.5-2-1.6-2.2-3C6.4 9.6 5.5 12 5.5 15a6.5 6.5 0 0 0 6.5 6.5z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2 20 3.5M16.8 6.7l2.7 2.7M14.2 9.3l2 2"/></symbol>
 <symbol id="a-lanes" viewBox="0 0 400 300"><g stroke-width="3" stroke-opacity=".5"><path d="M-40 330C40 120 180 40 440 30"/><path d="M-10 330C70 150 200 80 440 76"/><path d="M20 330c80-150 200-206 420-208"/><path d="M50 330c90-126 200-170 390-172"/><path d="M80 330c96-100 200-134 360-136"/></g><path d="M110 330c100-76 200-98 330-100" stroke-width="2" stroke-dasharray="3 10" stroke-opacity=".8"/><g fill="#fff" fill-opacity=".22" stroke="none" font-size="42" font-weight="700" font-family="sans-serif"><text x="300" y="70">1</text><text x="318" y="116">2</text><text x="336" y="160">3</text></g><circle cx="330" cy="40" r="70" stroke-opacity=".12" stroke-width="40"/></symbol>
 <symbol id="a-route" viewBox="0 0 400 300"><g stroke-opacity=".16" stroke-width="1.5"><path d="M0 60h400M0 120h400M0 180h400M0 240h400M80 0v300M160 0v300M240 0v300M320 0v300"/></g><path d="M30 250C90 250 70 170 140 170s60-80 120-80 70-50 120-60" stroke-width="10" stroke-opacity=".28" stroke-linecap="round"/><path d="M30 250C90 250 70 170 140 170s60-80 120-80 70-50 120-60" stroke-width="3" stroke-dasharray="10 9" stroke-linecap="round" stroke-opacity=".9"/><circle cx="30" cy="250" r="9" fill="#fff" fill-opacity=".9" stroke="none"/><path d="M380 30v-34" stroke-width="3"/><path d="M380 -4h26l-7 9 7 9h-26z" fill="#fff" fill-opacity=".85" stroke="none"/><circle cx="260" cy="90" r="22" stroke-opacity=".35" stroke-width="2"/><circle cx="260" cy="90" r="6" fill="#fff" stroke="none"/></symbol>
@@ -226,7 +227,7 @@ header .wrap{position:relative;z-index:1}
 .hpills{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .hpills span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;background:rgba(20,23,18,.88);color:#e8f7b0;font-size:13px;font-weight:600;white-space:nowrap}
 .hpills .ic{width:15px;height:15px;color:#cdf522;vertical-align:0}
-nav.tabs{position:fixed;z-index:35;left:max(12px,calc(var(--sl) + 8px));right:max(12px,calc(var(--sr) + 8px));bottom:var(--tb);max-width:540px;height:var(--tbh);margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:0 14px 34px -12px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.08)}
+nav.tabs{position:fixed;z-index:35;left:max(12px,calc(var(--sl) + 8px));right:max(12px,calc(var(--sr) + 8px));bottom:var(--tb);max-width:540px;height:var(--tbh);margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px;border-radius:999px;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:0 14px 34px -12px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.08)}
 nav.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border-radius:999px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:600;line-height:1.1;white-space:nowrap;transition:background .25s,color .25s,transform .12s}
 nav.tabs a i{display:grid;place-items:center}
 nav.tabs a .ic{width:23px;height:23px;stroke-width:1.9}
@@ -234,6 +235,10 @@ nav.tabs a:active{transform:scale(.93)}
 nav.tabs a[aria-current=page]{background:var(--band);color:#141712;box-shadow:0 4px 14px -4px color-mix(in srgb,var(--band) 70%,transparent)}
 nav.tabs a[aria-current=page] .ic{stroke-width:2.3}
 nav.tabs a:not([aria-current]):hover{color:var(--ink)}
+nav.tabs a.tab-act i{width:34px;height:34px;margin-top:-11px;border-radius:50%;background:light-dark(#141712,#cdf522);color:light-dark(#cdf522,#141712);box-shadow:0 4px 12px -4px rgba(0,0,0,.45)}
+nav.tabs a.tab-act .ic{width:21px;height:21px;stroke-width:2.6}
+nav.tabs a.tab-act{gap:1px}
+nav.tabs a.tab-act[aria-current=page] i{background:#141712;color:#cdf522}
 @media(max-width:760px){.hero{grid-template-columns:auto minmax(0,1fr)}.hero .rt{grid-column:1/-1;grid-row:auto;justify-self:center;width:min(100%,290px);margin-top:2px}}
 @media(max-width:700px){.big{font-size:78px}.big.word{font-size:46px}.hero h1{font-size:20px}}
 @media(max-width:360px){nav.tabs a{font-size:10px}.bn span{display:none}}
@@ -242,10 +247,13 @@ nav.tabs a:not([aria-current]):hover{color:var(--ink)}
   nav.tabs{top:calc(var(--sat) + 10px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);height:44px;max-width:none;display:flex;gap:2px;padding:3px;z-index:31}
   nav.tabs a{flex-direction:row;gap:7px;padding:0 13px;font-size:14px}
   nav.tabs a .ic{width:18px;height:18px}
+  nav.tabs a.tab-act i{width:auto;height:auto;margin-top:0;border-radius:0;background:none;color:inherit;box-shadow:none}
+  nav.tabs a.tab-act .ic{width:18px;height:18px;stroke-width:2.3}
   .abin{max-width:none}
 }
 @media(min-width:901px) and (max-width:1120px){nav.tabs a{padding:0 9px;gap:5px}.bn span{display:none}.cdchip span{display:none}.cdchip{padding:0 10px}}
 @media(max-width:380px){.big{font-size:66px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 <div class="appbar" id="appbar"><div class="abin">
     <a class="brand" href="#today" aria-label="PACEDEE หน้าวันนี้"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="120" fill="#cdf522"/><path d="M176 420 V150 H300 A96 96 0 0 1 300 342 H176" fill="none" stroke="#141712" stroke-width="96" stroke-linejoin="round"/><path d="M176 420 V150 H300 A96 96 0 0 1 300 342 H176" fill="none" stroke="#cdf522" stroke-width="26" stroke-linejoin="round"/><circle cx="378" cy="196" r="40" fill="#ff5a36" stroke="#cdf522" stroke-width="14"/></svg><span class="bn"><b>PACEDEE</b></span></a>
@@ -273,7 +281,7 @@ nav.tabs a:not([aria-current]):hover{color:var(--ink)}
 <svg class="ecg" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 H180 l10 -14 l10 24 l8 -18 l6 8 H420 l10 -14 l10 24 l8 -18 l6 8 H660 l10 -14 l10 24 l8 -18 l6 8 H900 l10 -14 l10 24 l8 -18 l6 8 H1200"/></svg>
 </header>
 <nav class="tabs" aria-label="หน้า">
-  <a href="#today"><i><svg class="ic"><use href="#i-today"/></svg></i>วันนี้</a><a href="#plan"><i><svg class="ic"><use href="#i-plan"/></svg></i>แผนซ้อม</a><a href="#log"><i><svg class="ic"><use href="#i-log"/></svg></i>บันทึก</a><a href="#race"><i><svg class="ic"><use href="#i-flag"/></svg></i>วันแข่ง</a><a href="#activity"><i><svg class="ic"><use href="#i-activity"/></svg></i>กิจกรรม</a><a href="#tools"><i><svg class="ic"><use href="#i-tools"/></svg></i>เครื่องมือ</a>
+  <a href="#today" data-tab="today"><i><svg class="ic"><use href="#i-today"/></svg></i>วันนี้</a><a href="#plan" data-tab="plan"><i><svg class="ic"><use href="#i-plan"/></svg></i>แผนซ้อม</a><a href="#log" data-tab="log" class="tab-act"><i><svg class="ic"><use href="#i-plus"/></svg></i>บันทึก</a><a href="#activity" data-tab="activity"><i><svg class="ic"><use href="#i-activity"/></svg></i>กิจกรรม</a><a href="#race" data-tab="race" id="tab-race"><i><svg class="ic"><use href="#i-flag"/></svg></i>วันแข่ง</a>
 </nav>
 
 
@@ -351,6 +359,10 @@ nav.tabs a:not([aria-current]):hover{color:var(--ink)}
 .seg{display:inline-flex;padding:4px;border-radius:14px;background:var(--soft);gap:4px}
 .seg button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:600 14px/1 "PTT 45 Pride",sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.seg a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;color:var(--ink);text-decoration:none;font:600 14px/1 "PTT 45 Pride",sans-serif}
+.seg a[aria-current=page]{background:var(--btn);color:var(--btnink)}
+.seg a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rseg{display:flex;margin-bottom:2px}
 .seg button:focus-visible,.fchips button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .abig{display:flex;align-items:baseline;gap:8px;margin:14px 0 2px}
 .abig b{font:800 60px/1 "PTT 45 Pride",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -389,6 +401,33 @@ nav.tabs a:not([aria-current]):hover{color:var(--ink)}
 .acard details{margin-top:8px}.acard summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
 .acard .an{white-space:pre-wrap;font-size:14px;margin:4px 0 0}
 .more{display:flex;justify-content:center;margin-top:12px}
+
+.afeed{padding:0;overflow:hidden}
+.af{padding:18px 18px 16px;border-top:1px solid var(--line)}
+.af:first-child{border-top:0}
+.af:focus{outline:3px solid var(--acc);outline-offset:-3px}
+.afh{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center}
+.afav{width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#141712;color:#cdf522;font:800 15px/1 "PTT 45 Pride",sans-serif;box-shadow:inset 0 0 0 2px #cdf522}
+.afav img{width:100%;height:100%;object-fit:cover}
+.afh b{display:block;font-size:15px;line-height:1.2}.afh div>span{display:block;font-size:12.5px;color:var(--mute);line-height:1.3}
+.aft{font-style:normal;font-size:12px;font-weight:700;color:var(--tc);letter-spacing:.02em;white-space:nowrap}
+.afti{font:800 21px/1.2 "PTT 45 Pride",sans-serif;margin:12px 0 10px;letter-spacing:-.01em}
+.afs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.afs>div{padding:0 12px;border-left:1px solid var(--line)}.afs>div:first-child{padding-left:0;border-left:0}
+.afs dt{font-size:12px;color:var(--mute);margin:0 0 2px}
+.afs dd{margin:0;font:800 clamp(17px,5.6vw,24px)/1.1 "PTT 45 Pride",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.afs dd small{font-size:11px;font-weight:600;color:var(--mute);margin-inline-start:3px;letter-spacing:0}
+.asum{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 4px}.asum dd{font-size:19px}.asum>div{padding:0 9px}
+@media(max-width:480px){.asum{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.asum>div:nth-child(3){padding-left:0;border-left:0}.asum dd{font-size:22px}}
+.afs>div{overflow:hidden}
+.afx{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font-size:13.5px;color:var(--mute)}.afx b{color:var(--ink);font-variant-numeric:tabular-nums}
+.afz{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:3px;align-items:center;margin-top:12px}
+.afz i{height:6px;border-radius:3px;background:var(--zc);opacity:.25}.afz i.on{opacity:1;height:10px}
+.afz span{font-size:12px;font-weight:700;padding-inline-start:8px;white-space:nowrap}
+.afn{margin:12px 0 0;padding:2px 0 2px 12px;border-left:3px solid var(--line);font-size:14px;color:var(--ink)}
+.afd{margin-top:10px}.afd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:14px;color:var(--acc)}
+.afd p{white-space:pre-wrap;font-size:14px;margin:0 0 4px;line-height:1.6}
+
 @media(max-width:420px){.abig b{font-size:50px}.stat4 b{font-size:19px}.best{grid-template-columns:minmax(0,1fr)}}
 </style>
 
@@ -940,9 +979,9 @@ function vPlan(){
 
 function logHist(){
   const runs=[...S.runs].sort((a,b)=>a.date<b.date?1:-1);
-  let h='<section class="card">'+hd('bolt','ระยะรายสัปดาห์','กม.')+'<p class="small mute lead">แท่งทึบ = วิ่งจริง แท่งเส้นประ = แผน พื้นเขียว = สัปดาห์นี้</p>'+volChart()+'</section>';
-  h+='<section class="card" style="margin-top:14px">'+hd('log','ประวัติ',runs.length?runs.length+' ครั้ง':'')+(runs.length?runs.slice(0,5).map(r=>'<div class="run t-'+esc(r.type)+'"><span class="tico">'+tic(r.type)+'</span><div><div class="row" style="gap:6px"><b>'+esc(thd(r.date))+'</b><span class="small mute">'+esc(TYPES[r.type]||r.type||'วิ่ง')+'</span>'+(r.source==='watch'?wbadge():'')+'</div><div class="small mute">'+[r.time&&'เวลา '+r.time,r.pace&&'เพซ '+r.pace,r.hr&&'HR '+r.hr,r.cad&&'Cadence '+r.cad,r.power&&r.power+' W'].filter(Boolean).map(esc).join(' ')+'</div>'+(r.note?'<div class="small">'+esc(r.note)+'</div>':'')+'</div><div class="km num">'+esc(r.km)+'<small>กม.</small></div>'+(r.analysis?'<details><summary class="small" style="cursor:pointer;color:var(--acc);font-weight:600">'+ic('spark')+' คำวิเคราะห์</summary><div class="note">'+esc(r.analysis)+'</div></details>':'')+'</div>').join(''):'<div class="empty">ยังไม่มีบันทึก</div>')+'</section>';
-  if(runs.length>5)h+='<div class="more"><a class="btn ghost" href="#activity">'+ic('activity')+'ดูกิจกรรมทั้งหมด '+runs.length+' ครั้ง</a></div>';
+  let h='';
+  h+='<section class="card">'+hd('log','ล่าสุด',runs.length?'ทั้งหมด '+runs.length+' ครั้ง':'')+(runs.length?runs.slice(0,3).map(r=>'<div class="run t-'+esc(r.type)+'"><span class="tico">'+tic(r.type)+'</span><div><div class="row" style="gap:6px"><b>'+esc(thd(r.date))+'</b><span class="small mute">'+esc(TYPES[r.type]||r.type||'วิ่ง')+'</span>'+(r.source==='watch'?wbadge():'')+'</div><div class="small mute">'+[r.time&&'เวลา '+r.time,r.pace&&'เพซ '+r.pace,r.hr&&'HR '+r.hr,r.cad&&'Cadence '+r.cad,r.power&&r.power+' W'].filter(Boolean).map(esc).join(' ')+'</div>'+(r.note?'<div class="small">'+esc(r.note)+'</div>':'')+'</div><div class="km num">'+esc(r.km)+'<small>กม.</small></div>'+(r.analysis?'<details><summary class="small" style="cursor:pointer;color:var(--acc);font-weight:600">'+ic('spark')+' คำวิเคราะห์</summary><div class="note">'+esc(r.analysis)+'</div></details>':'')+'</div>').join(''):'<div class="empty">ยังไม่มีบันทึก</div>')+'</section>';
+  if(runs.length>3)h+='<div class="more"><a class="btn ghost" href="#activity">'+ic('activity')+'ดูกิจกรรมทั้งหมด '+runs.length+' ครั้ง</a></div>';
   return h;
 }
 function vLog(){
@@ -1003,9 +1042,10 @@ async function saveGoal(){
   try{st.textContent='กำลังบันทึก…';await db.doc('meta/goal').set(doc);st.textContent='บันทึกแล้ว ✓';toast('ตั้งเป้าหมาย '+v.name+' แล้ว');document.activeElement?.blur?.()}
   catch(err){st.textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}
 }
+function raceSeg(a){return '<nav class="seg rseg" aria-label="ส่วนของวันแข่ง"><a href="#race" data-seg="race"'+(a==='race'?' aria-current="page"':'')+'>แผนแข่ง</a><a href="#tools" data-seg="tools"'+(a==='tools'?' aria-current="page"':'')+'>เครื่องมือ</a></nav>'}
 function vRace(){
   const r=raceDoc();
-  let h='<div class="stack-v">'+goalCard()+'<section class="card">'+hd('flag','แผนวันแข่ง',null,'h2')+'<p class="mute lead">'+esc(G.name)+' '+esc(G.thd)+' ปล่อยตัว '+esc(G.start)+(G.target?' เป้า '+esc(r?.target||G.target):'')+'</p>';
+  let h='<div class="stack-v">'+raceSeg('race')+goalCard()+'<section class="card">'+hd('flag','แผนวันแข่ง',null,'h2')+'<p class="mute lead">'+esc(G.name)+' '+esc(G.thd)+' ปล่อยตัว '+esc(G.start)+(G.target?' เป้า '+esc(r?.target||G.target):'')+'</p>';
   if(r?.segments){
     h+='<div class="scroll" style="margin:6px -4px 0;padding:0 4px"><svg id="course" role="img" aria-label="แผนภาพเส้นทาง 0–'+esc(G.dnum)+' กม. ช่วงเพซ เพดานชีพจร จุดกินเจล และครึ่งทาง"></svg></div><p class="small mute" id="coursecap" style="margin:4px 0 14px"></p>';
     h+='<table class="stack"><thead><tr><th>ช่วง (กม.)</th><th>เพซ</th><th>ชีพจร</th><th>หมายเหตุ</th></tr></thead><tbody>'+r.segments.map((s,i)=>'<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;background:'+SEGC[i%4][0]+'"></i>'+esc(s.from)+'–'+esc(s.to)+'</td><td><b>'+esc(s.pace)+'</b></td><td>'+esc(s.hr)+'</td><td>'+esc(s.note)+'</td></tr>').join('')+'</tbody></table>';
@@ -1221,7 +1261,7 @@ function drawBand(){
 function bandText(){const d=bandData();if(!d)return '';return [G.name.toUpperCase()+' เป้า '+hms(d.T),'ปล่อยตัว '+G.start+' '+(d.slow?'กม.0–'+slowKm()+' '+paceStr(d.c.p1)+' จากนั้น '+paceStr(d.c.p2):'เพซ '+paceStr(d.c.p1)),...d.pts.map(p=>(/\d/.test(p.label)?'กม.'+p.label:p.label).padEnd(6)+' '+hms(p.s)+'  '+p.clock),'เจลที่ กม. '+d.gels.map(g=>g.km.toFixed(1)).join(', ')].join('\n')}
 
 function vTools(){
-  let h='<div class="stack-v"><h2>เครื่องมือวันแข่ง</h2>';
+  let h='<div class="stack-v">'+raceSeg('tools')+'<h2 class="sr">เครื่องมือวันแข่ง</h2>';
   h+='<section class="card" id="fuelc">'+hd('gel','ตัวจับเวลาเจล','Long Run และวันแข่ง')+'<div id="fuelbox">'+fuelHTML()+'</div>';
   h+='<div class="grid2" style="margin-top:14px"><div><label class="small mute" for="fevery">เจลทุก</label><select id="fevery" style="width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">'+[20,25,27,30,35].map(m=>'<option value="'+m+'"'+(num(TL.every)===m?' selected':'')+'>'+m+' นาที</option>').join('')+'</select></div></div>';
   h+='<p class="small mute" style="margin:10px 0 0">นับจากเสียงปล่อยตัว เมื่อถึงเวลาจะขึ้นแถบแดงเต็มจอ (และสั่นหรือมีเสียงในเครื่องที่รองรับ — iPhone ไม่สั่น และเงียบถ้าเปิดโหมดเงียบ) เตือนซ้ำทุก 3 นาทีสูงสุด 3 ครั้ง ปิดแท็บหรือจอดับก็ยังนับต่อ แต่จะเตือนได้เฉพาะตอนเปิดหน้านี้อยู่ แนะนำตั้ง Custom Workout เตือนใน Apple Watch ควบคู่ไปด้วย</p></section>';
@@ -1279,7 +1319,7 @@ function watchPill(){
 function lastRun(t){
   const r=[...S.runs].filter(x=>x.date&&x.date<=t).sort((a,b)=>a.date!==b.date?(a.date<b.date?1:-1):num(b.created)-num(a.created))[0];
   if(!r)return '';
-  return '<a class="lastrun" href="#log">'+ic(r.source==='watch'?'watch':'check')+'<span>'+(r.date===t?'วิ่งแล้ววันนี้':'วิ่งล่าสุด '+esc(thd(r.date)))+'</span><b class="num">'+esc(num(r.km))+'<small style="font-size:13px;font-weight:500"> กม.</small></b><span>'+[r.pace&&'เพซ '+r.pace,r.hr&&'HR '+r.hr].filter(Boolean).map(esc).join(' ')+'</span>'+(r.source==='watch'?wbadge():'')+'</a>';
+  return '<a class="lastrun" href="#activity">'+ic(r.source==='watch'?'watch':'check')+'<span>'+(r.date===t?'วิ่งแล้ววันนี้':'วิ่งล่าสุด '+esc(thd(r.date)))+'</span><b class="num">'+esc(num(r.km))+'<small style="font-size:13px;font-weight:500"> กม.</small></b><span>'+[r.pace&&'เพซ '+r.pace,r.hr&&'HR '+r.hr].filter(Boolean).map(esc).join(' ')+'</span>'+(r.source==='watch'?wbadge():'')+'</a>';
 }
 function watchCard(){
   if(!RCW)return '<section class="card wnote"><span class="ci">'+ic('watch')+'</span><div><h3>ดึงผลวิ่งจาก Apple Watch อัตโนมัติ</h3><p class="small mute" style="margin:4px 0 0">ใช้ได้เฉพาะบนเว็บไซต์ <a href="'+SITE+'" target="_blank" rel="noopener">'+SITE.replace('https://','')+'</a> ในหน้านี้แนบภาพหน้าจอให้โค้ชอ่านได้ตามเดิมด้านล่าง</p></div></section>';
@@ -1458,7 +1498,7 @@ const PHOTO_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const meName=()=>String(S.profile?.name||window.RC_AUTH?.username||'นักวิ่ง');
 const meInit=()=>{const n=meName().trim();return esc((n.match(/[A-Za-z0-9\u0E01-\u0E2E]/)||['?'])[0].toUpperCase())};
 const mePhoto=()=>{const p=S.profile?.photo;return typeof p==='string'&&PHOTO_RE.test(p)?p:''};
-function paintMe(){const b=$('meav');if(!b)return;const p=mePhoto();b.innerHTML=p?'<img src="'+esc(p)+'" alt="">':meInit();const a=$('mebtn');if(a)location.hash==='#profile'?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+function paintMe(){const b=$('meav');if(!b)return;const p=mePhoto();b.innerHTML=p?'<img src="'+esc(p)+'" alt="">':meInit();const a=$('mebtn');if(a)/^#(profile|vo2)$/.test(location.hash)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 function meAge(){const b=S.profile?.birthday;if(isYmd(b)){const t=today();return +t.slice(0,4)-+b.slice(0,4)-(t.slice(5)<b.slice(5)?1:0)}const y=num(S.profile?.birthYear);return y?new Date().getFullYear()-y:num(S.profile?.age)||0}
 function meHrMax(){const m=num(S.profile?.hrMax);if(m)return m;const z=String(S.profile?.zones||'').match(/max\s*(\d{3})/i);if(z)return +z[1];const a=meAge();return a?Math.round(208-.7*a):0}
 const meShoes=()=>String(S.profile?.shoes||'').split(/,|\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,12);
@@ -1554,11 +1594,12 @@ function vAct(){
   let h='<div class="stack-v"><section class="card">'+hd('activity','กิจกรรม',L[AS.per],'h2');
   h+='<div class="seg" role="group" aria-label="ช่วงเวลา">'+Object.entries({'7':'7 วัน','30':'30 วัน','all':'ทั้งหมด'}).map(([k,l])=>'<button type="button" data-aper="'+k+'" aria-pressed="'+(AS.per===k)+'">'+l+'</button>').join('')+'</div>';
   h+='<div class="abig"><b>'+km+'</b><span>กม.</span></div>';
-  h+='<div class="kv"><div><span>จำนวนครั้ง</span><b>'+per.length+'</b></div><div><span>เวลาวิ่งรวม</span><b>'+(secs?hms(secs):'–')+'</b></div><div><span>เพซเฉลี่ย</span><b>'+(tk?paceStr(ts/tk):'–')+'</b></div><div><span>ชีพจรเฉลี่ย</span><b>'+(ahr?ahr+'<span class="zb zc'+zoneOf(ahr)+'">Z'+zoneOf(ahr)+'</span>':'–')+'</b></div></div>';
+  h+='<dl class="afs asum"><div><dt>ครั้ง</dt><dd>'+per.length+'</dd></div><div><dt>เวลารวม</dt><dd>'+(secs?hms(secs):'–')+'</dd></div><div><dt>เพซเฉลี่ย</dt><dd>'+(tk?paceStr(ts/tk):'–')+'</dd></div><div><dt>ชีพจรเฉลี่ย</dt><dd>'+(ahr?ahr+'<small>Z'+zoneOf(ahr)+'</small>':'–')+'</dd></div></dl>';
   // type mix
   const mix={};per.forEach(r=>{const k=TYPES[r.type]?r.type:'easy';mix[k]=(mix[k]||0)+num(r.km)});const mt=Object.values(mix).reduce((a,b)=>a+b,0);
   if(mt)h+='<div class="mix" role="img" aria-label="สัดส่วนระยะตามประเภท '+Object.entries(mix).map(([k,v])=>esc(TYPES[k])+' '+Math.round(v/mt*100)+'%').join(' ')+'">'+Object.entries(mix).map(([k,v])=>'<i class="t-'+k+'" style="width:'+(v/mt*100).toFixed(1)+'%"></i>').join('')+'</div><div class="mixl">'+Object.entries(mix).map(([k,v])=>'<span class="t-'+k+'"><i></i>'+esc(TYPES[k])+' '+Math.round(v*10)/10+' กม.</span>').join('')+'</div>';
   h+='</section>';
+  h+='<section class="card">'+hd('bolt','ระยะรายสัปดาห์','กม.')+'<p class="small mute lead">แท่งทึบ = วิ่งจริง แท่งเส้นประ = แผน พื้นเขียว = สัปดาห์นี้</p>'+volChart()+'</section>';
   // 12-week calendar
   const W=12, start=addDays(monday(t),-7*(W-1)), byDay={};all.forEach(r=>{byDay[r.date]=(byDay[r.date]||0)+num(r.km)});
   const lv=k=>!k?'':k<6?'l1':k<12?'l2':k<20?'l3':'l4';
@@ -1583,24 +1624,33 @@ function vAct(){
   const list=AS.type==='all'?all:all.filter(r=>(TYPES[r.type]?r.type:'easy')===AS.type);
   h+='<section>'+(all.length?'':'<!--')+'<div class="fchips" role="group" aria-label="กรองตามประเภท"><button type="button" data-atype="all" aria-pressed="'+(AS.type==='all')+'">ทั้งหมด '+all.length+'</button>'+types.map(k=>'<button type="button" data-atype="'+k+'" aria-pressed="'+(AS.type===k)+'">'+esc(TYPES[k])+'</button>').join('')+'</div>'+(all.length?'':'-->');
   if(!list.length)h+='<section class="card"><p class="mute" style="margin:0">ยังไม่มีกิจกรรม บันทึกผลวิ่งได้ที่หน้า <a href="#log">บันทึก</a> หรือเชื่อม Apple Watch ให้ดึงเอง</p></section>';
-  h+='<div class="stack-v">'+list.slice(0,AS.n).map(actCard).join('')+'</div>';
+  h+=list.length?'<div class="card afeed">'+list.slice(0,AS.n).map(actCard).join('')+'</div>':'';
   if(list.length>AS.n)h+='<div class="more"><button type="button" class="btn ghost" id="amore">ดูเพิ่มอีก '+Math.min(10,list.length-AS.n)+' รายการ</button></div>';
   return h+'</section></div>';
 }
+function actTitle(r,k){
+  const h=num(r.created)?new Date(num(r.created)).getHours():-1;
+  const part=h<0?'':h<5?'ตอนดึก':h<11?'ตอนเช้า':h<13?'ตอนกลางวัน':h<16?'ตอนบ่าย':h<19?'ตอนเย็น':'ตอนค่ำ';
+  const base={rest:'วันพัก',recovery:'วิ่งฟื้นตัว',easy:'วิ่ง Easy',interval:'Interval',long:'Long Run',mp:'ซ้อมเพซแข่ง',race:'วันแข่ง'}[k]||'วิ่ง';
+  return k==='race'?(r.title?String(r.title):'สนามแข่ง '+num(r.km)+' กม.'):(base+(part?' '+part:' '+num(r.km)+' กม.'));
+}
 function actCard(r){
-  const k=TYPES[r.type]?r.type:'easy', sec=runSecs(r), kmv=num(r.km), pace=sec&&kmv?paceStr(sec/kmv):(r.pace||''), z=zoneOf(r.hr);
-  const M=(l,v)=>v?'<div><span>'+l+'</span><b>'+v+'</b></div>':'';
-  let h='<article class="card acard t-'+k+'"><div class="top">'+chip(k)+(r.source==='watch'?'<span class="src">'+ic('watch')+'Apple Watch</span>':'')+'<span class="when">'+esc(thd(r.date))+'</span></div>';
-  h+='<div class="akm"><b>'+esc(kmv)+'</b><span class="mute">กม.</span></div><div class="m">'+M('เวลา',sec?esc(hms(sec)):esc(r.time||''))+M('เพซ',esc(pace)+(pace?' /กม.':''))+M('ชีพจร',num(r.hr)?esc(num(r.hr))+(z?'<span class="zb zc'+z+'">Z'+z+'</span>':''):'')+M('Cadence',num(r.cad)?esc(num(r.cad)):'')+M('Power',num(r.power)?esc(num(r.power))+' W':'')+'</div>';
-  if(r.shoe)h+='<p class="note" style="display:flex;align-items:center;gap:6px">'+ic('shoe')+esc(r.shoe)+'</p>';
-  if(r.note)h+='<p class="note">'+esc(r.note)+'</p>';
-  if(r.analysis)h+='<details><summary>'+ic('spark')+'คำวิเคราะห์จากโค้ช</summary><p class="an">'+esc(r.analysis)+'</p></details>';
+  const k=TYPES[r.type]?r.type:'easy', sec=runSecs(r), kmv=num(r.km), pace=sec&&kmv?paceStr(sec/kmv):String(r.pace||''), hr=num(r.hr), z=zoneOf(hr);
+  const ph=mePhoto(), when=esc(thd(r.date))+(num(r.created)?' '+new Date(num(r.created)).toTimeString().slice(0,5)+' น.':'');
+  let h='<article class="af t-'+k+'"><div class="afh"><span class="afav" aria-hidden="true">'+(ph?'<img src="'+esc(ph)+'" alt="">':meInit())+'</span><div><b>'+esc(meName())+'</b><span>'+when+(r.source==='watch'?' Apple Watch':'')+'</span></div><em class="aft">'+esc(TYPES[k])+'</em></div>';
+  h+='<h3 class="afti">'+esc(actTitle(r,k))+'</h3>';
+  h+='<dl class="afs"><div><dt>ระยะทาง</dt><dd>'+esc(kmv)+'<small>กม.</small></dd></div><div><dt>เพซ</dt><dd>'+(pace?esc(pace):'–')+'<small>/กม.</small></dd></div><div><dt>เวลา</dt><dd>'+(sec?esc(hms(sec)):esc(r.time||'–'))+'</dd></div></dl>';
+  const ex=[hr?'ชีพจร <b>'+esc(hr)+'</b>':'',num(r.cad)?'Cadence <b>'+esc(num(r.cad))+'</b>':'',num(r.power)?'Power <b>'+esc(num(r.power))+' W</b>':'',r.shoe?esc(r.shoe):''].filter(Boolean);
+  if(ex.length)h+='<p class="afx">'+ex.map(x=>'<span>'+x+'</span>').join('')+'</p>';
+  if(z)h+='<div class="afz" role="img" aria-label="ชีพจรเฉลี่ยอยู่ในโซน '+z+'">'+[1,2,3,4,5].map(n=>'<i class="zc'+n+(n===z?' on':'')+'"></i>').join('')+'<span>Z'+z+' '+(['','เบามาก','สบาย','ปานกลาง','หนัก','สุดแรง'][z])+'</span></div>';
+  if(r.note)h+='<blockquote class="afn">'+esc(r.note)+'</blockquote>';
+  if(r.analysis)h+='<details class="afd"><summary>อ่านคำวิเคราะห์จากโค้ช</summary><p>'+esc(r.analysis)+'</p></details>';
   return h+'</article>';
 }
 document.addEventListener('click',async e=>{
   const p=e.target.closest('[data-aper]');if(p){AS.per=p.dataset.aper;saveAS();route(true);document.querySelector('[data-aper="'+AS.per+'"]')?.focus();return}
   const ty=e.target.closest('[data-atype]');if(ty){AS.type=ty.dataset.atype;AS.n=10;saveAS();route(true);document.querySelector('[data-atype="'+AS.type+'"]')?.focus();return}
-  if(e.target.closest('#amore')){const k=AS.n;AS.n+=10;route(true);const c=document.querySelectorAll('.acard')[k];if(c){c.tabIndex=-1;c.focus({preventScroll:true})}return}
+  if(e.target.closest('#amore')){const k=AS.n;AS.n+=10;route(true);const c=document.querySelectorAll('.af')[k];if(c){c.tabIndex=-1;c.focus({preventScroll:true})}return}
   if(e.target.closest('#ph-pick')){$('phin')?.click();return}
   if(e.target.closest('#ph-del')){const st=$('phst');try{await saveProfileDoc({photo:undefined});toast('ลบรูปแล้ว');route(true)}catch(err){if(st)st.textContent='ลบไม่สำเร็จ: '+(err.message||err)}return}
   if(e.target.closest('#acct-out')){window.RC_AUTH?.logout();return}
@@ -1726,15 +1776,22 @@ document.addEventListener('click',e=>{
 window.__fest=id=>{FEST_OVERRIDE=id||'';route(true);festPlay(true)};
 
 /* ---------- router ---------- */
-const VIEWS={today:vToday,plan:vPlan,log:vLog,activity:vAct,race:vRace,vo2:vVo2,tools:vTools,profile:vProfile};
+const VIEWS={today:vToday,plan:vPlan,log:vLog,activity:vAct,race:vRace,tools:vTools,profile:vProfile};
+const ALIAS={vo2:'profile'};
+const TAB_OF={today:'today',plan:'plan',log:'log',activity:'activity',race:'race',tools:'race',profile:''};
+let wantVo2=false, navd=false;
+function raceTabHref(){const sub=LS.get('rc-racesub','');const pick=LS.get('rc-racesub-day','');return '#'+(daysTo()===0&&pick!==today()?'tools':(sub==='tools'?'tools':'race'))}
 let cur='', rendered=false, stale=false;
 document.addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!(document.activeElement&&document.activeElement.closest('#view form')))route(false)},0));
 let gsig='';
 function route(force){
   countdown();
   const sig=G.date+'|'+G.D+'|'+G.target+'|'+G.start, gch=sig!==gsig; gsig=sig;
-  const k=(location.hash||'#today').slice(1), name=VIEWS[k]?k:'today';
-  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  let k=(location.hash||'#today').slice(1);if(ALIAS[k]){if(k==='vo2'&&navd)wantVo2=true;k=ALIAS[k]}
+  const name=VIEWS[k]?k:'today';
+  if(name==='race'||name==='tools'){LS.set('rc-racesub',name);if(navd&&location.hash)LS.set('rc-racesub-day',today())}
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.tab===TAB_OF[name])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const rt=$('tab-race');if(rt)rt.setAttribute('href',raceTabHref());
   // on the log page, data updates refresh only the history, never the form
   if(!force&&name===cur&&name==='log'&&rendered&&$('loghist')){$('loghist').innerHTML=logHist();return}
   // tools need no db: on data updates just repaint their figures
@@ -1746,23 +1803,27 @@ function route(force){
   const opened=name===cur?[...document.querySelectorAll('#view details[id]')].map(d=>[d.id,d.open]):[];
   const sl=name===cur?$('stories')?.scrollLeft||0:0;
   let html;
-  if(!S.loaded&&name!=='tools')html='<p class="mute">'+(S.err?esc(S.err):'กำลังโหลด…')+'</p>';
+  if(!S.loaded&&name!=='tools')html=(name==='race'?raceSeg('race'):'')+'<p class="mute">'+(S.err?esc(S.err):'กำลังโหลด…')+'</p>';
   else html=VIEWS[name]();
   $('view').innerHTML=html;
   for(const [id,v] of Object.entries(keep)){const e=$(id);if(e&&!(e.type==='file'))e.value=v}
   for(const [id,o] of opened){const d=$(id);if(d&&id!=='wdet')d.open=o}
   if($('stories')){if(sl)$('stories').scrollLeft=sl;storySync($('stories'))}
   if(cur==='log'&&name!=='log'&&W.key){W.key='';W.open=null}
+  const prevView=cur;
   cur=name; rendered=S.loaded||name==='tools'; stale=false;
+  if(force&&((prevView==='race'&&name==='tools')||(prevView==='tools'&&name==='race'))){const sg=document.querySelector('[data-seg][aria-current]');if(sg){sg.focus({preventScroll:true});const top=sg.getBoundingClientRect().top;if(top<0||top>innerHeight*.6)sg.scrollIntoView({block:'start'})}}
   if(name==='race'){drawSplits();const c=$('course');cro.disconnect();if(c)cro.observe(c)}
   if(name==='today'){paintVerdict();setTimeout(()=>festPlay(false),400)}
   if(name==='log')refreshWatch();
   if(name==='tools'){drawHeat();drawBand();fuelPaint()}
   fuelTick();
   paintMe();
+  if(name!=='profile')wantVo2=false;
+  {const vs=$('vo2svg');if(name==='profile'&&wantVo2&&vs){wantVo2=false;setTimeout(()=>vs.closest('section')?.scrollIntoView({block:'start'}),60)}}
   if(name==='vo2'||name==='profile'){const s=$('vo2svg');if(s){vro.disconnect();vro.observe(s)}drawVo2()}
 }
-addEventListener('hashchange',()=>route(true));
+addEventListener('hashchange',()=>{navd=true;route(true);navd=false});
 
 /* ---------- actions ---------- */
 async function toggleDone(date,ev){
@@ -1775,7 +1836,7 @@ async function toggleDone(date,ev){
 function alertMsg(m){const s=$('rstat')||$('view');const d=document.createElement('p');d.className='status';d.textContent=m;s.after?s.after(d):s.appendChild(d)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-done]'); if(b){e.preventDefault();toggleDone(b.dataset.done,e);return}
-  if(e.target.id==='ask')askClaude();
+  if(e.target.closest('#ask'))askClaude();
   const gd=e.target.closest('[data-gd]');if(gd&&$('gdist')){$('gdist').value=gd.dataset.gd;$('gdist').focus()}
   if(e.target.closest('[data-goal-open]'))setTimeout(()=>{const d=$('goaled');if(d){d.open=true;$('goalc')?.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})}},60);
 });
@@ -1830,7 +1891,7 @@ Return JSON only, with keys: km (number), time (string h:mm:ss), pace (string li
 
 /* ---------- data ---------- */
 refreshWatch(true);
-countdown(); route(true);
+countdown(); navd=true; route(true); navd=false;
 setInterval(countdown,60*60*1000);
 let dayNow=today();
 setInterval(()=>{const d=today();if(d!==dayNow){dayNow=d;countdown();route(true)}},60*1000);
