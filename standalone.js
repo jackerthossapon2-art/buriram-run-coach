@@ -196,7 +196,7 @@
     newProfile = {username, birthYear: year, sex: sex || null, hrMax, hrMaxSource: hr ? 'วัดจริง' : 'ประมาณจากอายุ (208 − 0.7×อายุ)',
       zones: zonesFor(hrMax), recent: km ? {km, time: tStr, seconds: secs} : null, created: new Date().toISOString()};
     pending = {kind:'register', email, username};
-    startPin('setup', 'ตั้ง PIN 6 หลัก', username + '@pacedee · ใช้ PIN นี้เข้าสู่ระบบทุกครั้ง');
+    startPin('setup', 'ตั้ง PIN 6 หลัก', username + '@pacedee ใช้ PIN นี้เข้าสู่ระบบทุกครั้ง');
   });
   function zonesFor(m){
     const z = f => Math.round(m * f);
