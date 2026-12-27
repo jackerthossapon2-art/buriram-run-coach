@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>เพซดี โค้ชวิ่งส่วนตัว</title>
-<meta name="description" content="เพซดี (PaceDee) แอปโค้ชวิ่งส่วนตัวใช้ได้ทุกวันและทุกงานวิ่ง ตั้งเป้าหมายงานวิ่งถัดไปได้เอง มีปฏิทินแผนซ้อมรายวันถึงวันแข่ง ข่าวและสาระวิ่งประจำวันแบบการ์ดเลื่อน ติ๊กว่าซ้อมแล้ว บันทึกผลการวิ่งและให้ Claude วิเคราะห์จากภาพหน้าจอนาฬิกา แผนเพซและการกินเจลวันแข่ง และกราฟ VO2 Max. หน้าตาเป็นแถบสีเขียวสะท้อนแสง ตัวเลขนับถอยหลังใหญ่ การ์ดซ้อมของวันนี้ แบบเดียวกับแอปแผนซ้อมวิ่งหรือ training log.">
+<title>PACEDEE</title>
+<meta name="description" content="PACEDEE แอปโค้ชวิ่งส่วนตัวใช้ได้ทุกวันและทุกงานวิ่ง ตั้งเป้าหมายงานวิ่งถัดไปได้เอง มีปฏิทินแผนซ้อมรายวันถึงวันแข่ง ข่าวและสาระวิ่งประจำวันแบบการ์ดเลื่อน ติ๊กว่าซ้อมแล้ว บันทึกผลการวิ่งและให้ Claude วิเคราะห์จากภาพหน้าจอนาฬิกา แผนเพซและการกินเจลวันแข่ง และกราฟ VO2 Max. หน้าตาเป็นแถบสีเขียวสะท้อนแสง ตัวเลขนับถอยหลังใหญ่ การ์ดซ้อมของวันนี้ แบบเดียวกับแอปแผนซ้อมวิ่งหรือ training log.">
 <meta name="theme-color" content="#cdf522" id="themec">
-<meta name="application-name" content="เพซดี">
+<meta name="application-name" content="PACEDEE">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="เพซดี">
+<meta name="apple-mobile-web-app-title" content="PACEDEE">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 @font-face{font-family:"PTT 45 Pride";src:url(fonts/ptt45pride-light.woff2) format("woff2"),url(fonts/ptt45pride-light.woff) format("woff");font-weight:300;font-display:swap}
@@ -80,7 +80,7 @@ html.locked body{overflow:hidden}
 </head>
 <body>
 <div id="auth" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-  <p class="brand">เพซดี PACEDEE</p>
+  <p class="brand">PACEDEE</p>
   <h2 id="auth-title">เข้าสู่ระบบ</h2>
   <p class="sub" id="auth-sub">ชื่อผู้ใช้ + PIN 6 หลัก</p>
   <form id="auth-login" novalidate>
@@ -189,7 +189,7 @@ html.locked body{overflow:hidden}
 .brand{display:flex;align-items:center;gap:9px;min-width:0;min-height:44px;color:inherit;text-decoration:none;margin-inline-end:auto}
 .brand svg{width:32px;height:32px;flex:none;border-radius:10px;box-shadow:0 0 0 1px rgba(205,245,34,.28)}
 .bn{display:flex;flex-direction:column;line-height:1.05}
-.bn b{font-weight:700;font-size:19px;letter-spacing:-.01em}
+.bn b{font-weight:700;font-size:19px;letter-spacing:.04em}
 .bn span{font-size:11px;font-weight:600;letter-spacing:.08em;opacity:.62;text-transform:uppercase}
 .cdchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px 0 10px;border-radius:999px;background:#141712;color:#e8f7b0;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums;border:1px solid rgba(205,245,34,.3);position:relative}
 .cdchip::after{content:"";position:absolute;inset:-4px -2px}
@@ -243,7 +243,7 @@ nav.tabs a:not([aria-current]):hover{color:var(--ink)}
 @media(max-width:380px){.big{font-size:66px}}
 </style>
 <div class="appbar" id="appbar"><div class="abin">
-    <a class="brand" href="#today" aria-label="เพซดี หน้าวันนี้"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="120" fill="#141712"/><path d="M128 396H296A56 56 0 0 0 296 284H216A56 56 0 0 1 216 172H340" fill="none" stroke="#cdf522" stroke-width="58" stroke-linecap="round"/><circle cx="122" cy="396" r="40" fill="#cdf522"/><path d="M366 190V84" stroke="#cdf522" stroke-width="26" stroke-linecap="round"/><path d="M366 76H438L414 106L438 136H366Z" fill="#cdf522" stroke="#cdf522" stroke-width="14" stroke-linejoin="round"/></svg><span class="bn"><b>เพซดี</b><span>PaceDee</span></span></a>
+    <a class="brand" href="#today" aria-label="PACEDEE หน้าวันนี้"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="120" fill="#141712"/><path d="M128 396H296A56 56 0 0 0 296 284H216A56 56 0 0 1 216 172H340" fill="none" stroke="#cdf522" stroke-width="58" stroke-linecap="round"/><circle cx="122" cy="396" r="40" fill="#cdf522"/><path d="M366 190V84" stroke="#cdf522" stroke-width="26" stroke-linecap="round"/><path d="M366 76H438L414 106L438 136H366Z" fill="#cdf522" stroke="#cdf522" stroke-width="14" stroke-linejoin="round"/></svg><span class="bn"><b>PACEDEE</b></span></a>
     <a class="cdchip" id="cdchip" href="#race"><svg class="ic"><use href="#i-flag"/></svg><span id="cdct">–</span></a>
     <button id="logout" type="button" hidden aria-label="ออกจากระบบ" title="ออกจากระบบ"><svg aria-hidden="true"><use href="#i-logout"/></svg></button>
   </div></div>
@@ -1288,7 +1288,7 @@ function story(n,i,all,isTip){
   if(httpsOk(img))h+='<div class="simg" aria-hidden="true" style="background-image:url(&quot;'+esc(img)+'&quot;)"></div>';
   h+='<div class="sov" aria-hidden="true"></div><div class="stx"><span class="spill">'+ic(T[2])+esc(tp.label)+'</span>'+(title?'<h4>'+esc(title)+'</h4>':'')+(sum?'<p>'+esc(sum)+'</p>':'');
   const more=httpsOk(u)?'<a class="smore" href="'+esc(u)+'" target="_blank" rel="noopener">อ่านต่อ'+ic('ext')+'<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> (เปิดในแท็บใหม่)</span></a>':(isTip&&String(sum||'').length>70?'<button type="button" class="smore" data-sopen aria-expanded="false">อ่านต่อ</button>':'');
-  const src=isTip?'โค้ชเพซดี':String(n.source||'');
+  const src=isTip?'โค้ช PACEDEE':String(n.source||'');
   if(src||more)h+='<div class="sft"><span class="ssrc">'+esc(src)+'</span>'+more+'</div>';
   return h+'</div></article>';
 }
@@ -1437,7 +1437,7 @@ const timer=setTimeout(()=>{if(!S.loaded&&!window.__waitLogin){S.err='โหล�
 (async()=>{
   try{sample=await window.claude?.use?.('sample')}catch(e){sample=null}
   try{db=await window.claude?.use?.('db')}catch(e){db=null}
-  if(!db){clearTimeout(timer);S.err='เข้าสู่ระบบเพื่อดูแผนซ้อมและบันทึกของคุณใน เพซดี เครื่องมือวันแข่งใช้ได้เลยโดยไม่ต้องเข้าสู่ระบบ';route(true);return}
+  if(!db){clearTimeout(timer);S.err='เข้าสู่ระบบเพื่อดูแผนซ้อมและบันทึกของคุณใน PACEDEE เครื่องมือวันแข่งใช้ได้เลยโดยไม่ต้องเข้าสู่ระบบ';route(true);return}
   let pending=new Set(['plan','runs','vo2','notes','meta','checkins']);
   const ready=k=>{pending.delete(k);if(!pending.size&&!S.loaded){S.loaded=true;clearTimeout(timer)}route(false)};
   const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>d.data()));ready(col)},err=>{S.err='อ่านข้อมูลไม่สำเร็จ';ready(col)});
