@@ -132,6 +132,8 @@ Deno.serve(async req => {
           password: pw, app_metadata: { pd_username: username, pd_fails: 0, pd_lock_until: null },
         });
         if (e2) return reply({ error: "update_failed" }, 400);
+        // a new PIN ends every other signed-in device (they must sign in again with the new PIN)
+        try { await admin.auth.admin.signOut(token, "others"); } catch (_) { /* best effort */ }
         return reply({ ok: true, username, session: await session(u.email!, pw) });
       }
       case "whoami": {
