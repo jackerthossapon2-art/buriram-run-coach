@@ -2,57 +2,137 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>โค้ชวิ่ง บุรีรัมย์มาราธอน</title>
 <meta name="description" content="แอปโค้ชวิ่งส่วนตัวสำหรับเตรียมฟูลมาราธอนกลางคืน มีปฏิทินแผนซ้อมรายวันถึงวันแข่ง ติ๊กว่าซ้อมแล้ว บันทึกผลการวิ่งและให้ Claude วิเคราะห์จากภาพหน้าจอนาฬิกา แผนเพซและการกินเจลวันแข่ง และกราฟ VO2 Max. หน้าตาเป็นแถบสีเขียวสะท้อนแสง ตัวเลขนับถอยหลังใหญ่ การ์ดซ้อมของวันนี้ แบบเดียวกับแอปแผนซ้อมวิ่งหรือ training log.">
+<meta name="theme-color" content="#cdf522">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="โค้ชวิ่ง">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 @font-face{font-family:"PTT 45 Pride";src:url(fonts/ptt45pride-light.woff2) format("woff2"),url(fonts/ptt45pride-light.woff) format("woff");font-weight:300;font-display:swap}
 @font-face{font-family:"PTT 45 Pride";src:url(fonts/ptt45pride-regular.woff2) format("woff2"),url(fonts/ptt45pride-regular.woff) format("woff");font-weight:400 500;font-display:swap}
 @font-face{font-family:"PTT 45 Pride";src:url(fonts/ptt45pride-bold.woff2) format("woff2"),url(fonts/ptt45pride-bold.woff) format("woff");font-weight:600 800;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#f6f8ee,#0e110a);--ink:light-dark(#14170c,#eef3de);--mute:light-dark(#5d6448,#a3ab8c);--card:light-dark(#fff,#161a0f);--line:light-dark(#dde5c4,#2b3220);--band:#cdf522;--band2:#141712;--acc:light-dark(#5f8a00,#cdf522);--btn:light-dark(#141712,#cdf522);--btnink:light-dark(#d6ff2e,#141712);--hot:#e0512f;--soft:light-dark(#eef3da,#1d2213)}
+:root{color-scheme:light dark;--bg:light-dark(#f1f3ea,#0a0c07);--ink:light-dark(#141712,#eef3de);--mute:light-dark(#5b624f,#9ba387);--card:light-dark(#fff,#13170e);--soft:light-dark(#edf1e1,#1c2115);--line:light-dark(#e1e6d2,#262c1d);--band:#cdf522;--band2:#141712;--acc:light-dark(#4b7500,#cdf522);--bar:light-dark(#141712,#cdf522);--btn:light-dark(#141712,#cdf522);--btnink:light-dark(#d6ff2e,#141712);--hot:#e0512f;--ok:light-dark(#23832b,#5fd068);--sh:light-dark(rgba(30,36,14,.10),rgba(0,0,0,.55));--tab:0px;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PTT 45 Pride",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:"PTT 45 Pride",sans-serif;line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PTT 45 Pride",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:"PTT 45 Pride",sans-serif;line-height:1.15;margin:0}
+.num,.kv b,.big,table{font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(16px,var(--sr)) 0 max(16px,var(--sl))}
 .scroll{overflow-x:auto}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <style>
-#auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(20,23,18,.06) 22px 24px),#cdf522}
+#auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(20,23,18,.06) 22px 24px),#cdf522;overflow:auto}
 #auth[hidden]{display:none}
-#auth form{width:min(400px,100%);background:#141712;color:#eef3de;border-radius:20px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-#auth h2{font-size:28px;margin:0 0 4px;color:#cdf522}
-#auth p{margin:0 0 16px;color:#c9d3ae;font-size:15px}
-#auth label{display:block;font-size:14px;color:#c9d3ae;margin:12px 0 4px}
-#auth input{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid #3a4428;background:#1d2213;color:#eef3de;font-size:16px}
-#auth .go{width:100%;margin-top:18px;min-height:48px;border:0;border-radius:12px;background:#cdf522;color:#141712;font-weight:700;font-size:17px}
-#auth .sw{width:100%;margin-top:10px;min-height:44px;border:0;background:transparent;color:#cdf522;text-decoration:underline}
-#auth-msg{min-height:22px;margin-top:10px;font-size:14px;color:#ffd5c8}
+html.locked body{overflow:hidden}
+#auth .box{width:min(380px,100%);background:#141712;color:#eef3de;border-radius:24px;padding:26px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center}
+#auth .brand{font-weight:700;font-size:14px;letter-spacing:.04em;color:#cdf522;margin:0 0 14px}
+#auth h2{font-size:28px;margin:0 0 4px;color:#fff}
+#auth .sub{margin:0 0 18px;color:#c9d3ae;font-size:15px;min-height:22px}
+#auth form[hidden]{display:none}
+#auth input{width:100%;min-height:52px;padding:10px 14px;border-radius:14px;border:1px solid #3a4428;background:#1d2213;color:#eef3de;font-size:20px;text-align:center;letter-spacing:.06em}
+#auth input:focus-visible{outline:3px solid #cdf522;outline-offset:2px}
+#auth .go{width:100%;margin-top:14px;min-height:52px;border:0;border-radius:14px;background:#cdf522;color:#141712;font-weight:700;font-size:17px}
+#auth .link{margin-top:10px;min-height:44px;border:0;background:transparent;color:#cdf522;text-decoration:underline;font-size:15px}
+#auth .link:disabled{color:#7d8763;text-decoration:none}
+#auth-dots{display:flex;justify-content:center;gap:14px;margin:4px 0 18px}
+#auth-dots i{width:16px;height:16px;border-radius:50%;border:2px solid #cdf522;transition:background .15s}
+#auth-dots i.on{background:#cdf522}
+#auth-dots.shake{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#auth-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:280px;margin:0 auto}
+#auth-pad button{min-height:62px;border-radius:50%;aspect-ratio:1;border:1px solid #3a4428;background:#1d2213;color:#fff;font-size:26px;font-weight:600}
+#auth-pad button:active{background:#cdf522;color:#141712}
+#auth-pad .ghost{border:0;background:transparent;font-size:16px}
+#auth-msg{min-height:22px;margin-top:12px;font-size:14px;color:#ffc9b8}
+#auth-msg.ok{color:#cdf522}
+#auth .note{margin:14px 0 0;font-size:12px;color:#8f9a74}
 #logout{border:1px solid rgba(20,23,18,.4);background:transparent;color:#141712;border-radius:999px;min-height:36px;padding:4px 14px;font-weight:600;font-size:14px}
+@media (prefers-reduced-motion:reduce){#auth-dots.shake{animation:none}}
 </style>
 </head>
 <body>
-<div id="auth" hidden><form id="auth-form" novalidate>
+<div id="auth" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+  <p class="brand">โค้ชวิ่ง · BURIRAM MARATHON 2027</p>
   <h2 id="auth-title">เข้าสู่ระบบ</h2>
-  <p>โค้ชวิ่ง · Buriram Marathon 2027 — ข้อมูลซ้อมเห็นได้เฉพาะบัญชีของคุณ</p>
-  <label for="auth-email">อีเมล</label><input id="auth-email" type="email" autocomplete="username" required>
-  <label for="auth-pass">รหัสผ่าน (อย่างน้อย 8 ตัว)</label><input id="auth-pass" type="password" autocomplete="current-password" minlength="8" required>
-  <button class="go" id="auth-go" type="submit">เข้าสู่ระบบ</button>
-  <button class="sw" id="auth-switch" type="button">ยังไม่มีบัญชี? สร้างบัญชี</button>
+  <p class="sub" id="auth-sub">ยืนยันตัวตนด้วยอีเมล</p>
+  <form id="auth-phone" novalidate>
+    <label for="auth-tel" class="sr">อีเมล</label>
+    <input id="auth-tel" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="อีเมล" style="letter-spacing:0;font-size:18px">
+    <button class="go" type="submit">ขอรหัส OTP</button>
+  </form>
+  <form id="auth-otp" novalidate hidden>
+    <input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="รหัส OTP 6 หลัก">
+    <button class="go" type="submit">ยืนยัน</button>
+    <button class="link" id="auth-resend" type="button" disabled>ส่งรหัสใหม่</button>
+    <button class="link" id="auth-back" type="button">เปลี่ยนอีเมล</button>
+    <p class="note" style="margin-top:6px">หรือกดลิงก์ในอีเมลบนเครื่องนี้ก็เข้าได้เหมือนกัน</p>
+  </form>
+  <div id="auth-pin" hidden>
+    <div id="auth-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="auth-pad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <span></span><button type="button" data-k="0">0</button><button type="button" class="ghost" data-k="del" aria-label="ลบ">ลบ</button>
+    </div>
+    <button class="link" id="auth-forgot" type="button" hidden>ลืม PIN? ยืนยันด้วย OTP ใหม่</button>
+  </div>
   <div id="auth-msg" role="status" aria-live="polite"></div>
-</form></div>
+  <p class="note">PIN เก็บเฉพาะในเครื่องนี้ ใส่ผิด 5 ครั้งต้องยืนยัน OTP ใหม่ · ล็อกเองเมื่อไม่ได้ใช้ 5 นาที</p>
+</div></div>
+<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
 
-
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="i-plan" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><path d="M13 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V12"/><path d="M8 8.5h3.5M8 12.5h3M8 16.5h8"/><path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L15 11.8l-3.6.9.9-3.6z"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21.5V3.5"/><path d="M5 4h13.5l-3 4.5 3 4.5H5"/></symbol>
+<symbol id="i-vo2" viewBox="0 0 24 24"><path d="M12 3v7.5M12 10.5 9 13M12 10.5l3 2.5"/><path d="M8.6 6.5C5.8 6.5 3 11.4 3 16.6 3 19 4.1 20.5 6 20.5c1.9 0 3-1.3 3-3.4V9.6"/><path d="M15.4 6.5c2.8 0 5.6 4.9 5.6 10.1 0 2.4-1.1 3.9-3 3.9-1.9 0-3-1.3-3-3.4V9.6"/></symbol>
+<symbol id="i-tools" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5v-4M9.5 2.5h5M12 2.5V6M18.2 7.3l1.6-1.6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+<symbol id="i-rest" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.4 6.4 0 0 0 10.6 10.6z"/></symbol>
+<symbol id="i-recovery" viewBox="0 0 24 24"><path d="M4.5 19.5C4.5 10.8 9.6 5 20 4c-.4 10.6-6 15.5-15.5 15.5z"/><path d="M4.5 19.5 13 11"/></symbol>
+<symbol id="i-easy" viewBox="0 0 24 24"><path d="M2.5 8.5c2.4-2.4 4.8-2.4 7.2 0s4.8 2.4 7.2 0c1.5-1.5 3-2 4.6-1.4M2.5 15.5c2.4-2.4 4.8-2.4 7.2 0s4.8 2.4 7.2 0c1.5-1.5 3-2 4.6-1.4"/></symbol>
+<symbol id="i-interval" viewBox="0 0 24 24"><path d="M13.5 2.5 4.5 14h7l-1 7.5 9-11.5h-7z"/></symbol>
+<symbol id="i-long" viewBox="0 0 24 24"><circle cx="5" cy="18.5" r="2.2"/><circle cx="19" cy="5.3" r="2.2"/><path d="M7.5 18.5h8.8a3.3 3.3 0 0 0 0-6.6H7.7a3.3 3.3 0 0 1 0-6.6h8.8"/></symbol>
+<symbol id="i-mp" viewBox="0 0 24 24"><path d="M4.6 18.5a9 9 0 1 1 14.8 0"/><path d="M12 14.5l3.8-4.6"/><circle cx="12" cy="14.5" r="1.6"/><path d="M7 13h.01M8.5 8.8h.01M12 7h.01"/></symbol>
+<symbol id="i-race" viewBox="0 0 24 24"><path d="M7.5 2.5 10.8 9M16.5 2.5 13.2 9"/><circle cx="12" cy="15" r="6.5"/><path d="m12 11.8.95 1.95 2.15.3-1.55 1.5.37 2.15L12 16.7l-1.92 1 .37-2.15-1.55-1.5 2.15-.3z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-8-4.7-9.3-9.7C1.8 7.3 4 4.5 7.2 4.5c2 0 3.7 1.1 4.8 2.8 1.1-1.7 2.8-2.8 4.8-2.8 3.2 0 5.4 2.8 4.5 6.3C20 15.8 12 20.5 12 20.5z"/><path d="M5.5 12h3l1.5-2.6 2.2 5 1.6-2.4h4.7"/></symbol>
+<symbol id="i-sleep" viewBox="0 0 24 24"><path d="M2.5 19.5V6M2.5 15.5h19v4M21.5 15.5V13a3 3 0 0 0-3-3H11v5.5"/><circle cx="6.8" cy="12" r="2"/></symbol>
+<symbol id="i-legs" viewBox="0 0 24 24"><path d="M7.5 2.5 8 10q.3 3 1.5 5l.1 4.5q0 1.5 1.4 1.5h6q1 0 .6-1.2-.4-.8-2.1-1.2l-1.9-.6.2-3.5q.7-2.5 0-5L13 2.5"/><path d="M17.5 9.5l2-1.2M18 12.5h2.3"/></symbol>
+<symbol id="i-sick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 7V4.5M12 19.5V17M7 12H4.5M19.5 12H17M8.5 8.5 6.7 6.7M17.3 17.3l-1.8-1.8M8.5 15.5l-1.8 1.8M17.3 6.7l-1.8 1.8"/><circle cx="12" cy="3.3" r=".9"/><circle cx="12" cy="20.7" r=".9"/><circle cx="3.3" cy="12" r=".9"/><circle cx="20.7" cy="12" r=".9"/><path d="M10.5 11h.01M13.5 13h.01"/></symbol>
+<symbol id="i-pain" viewBox="0 0 24 24"><rect x="1.8" y="8" width="20.4" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M8.8 9.2l6 6M10.5 12h.01M12 13.5h.01M12 10.5h.01M13.5 12h.01" transform="rotate(0)"/></symbol>
+<symbol id="i-gel" viewBox="0 0 24 24"><path d="M8.5 2.5h7v2.4l2.5 2.6v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-11l2.5-2.6z"/><path d="M8.5 5h7M9.5 12.5h5M9.5 16h3"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.8s6.3 6.6 6.3 11.4a6.3 6.3 0 0 1-12.6 0C5.7 9.4 12 2.8 12 2.8z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></symbol>
+<symbol id="i-therm" viewBox="0 0 24 24"><path d="M13.5 14.4V5a2.5 2.5 0 0 0-5 0v9.4a4.5 4.5 0 1 0 5 0z"/><path d="M11 10.5v6.5M17 5h3M17 9h2M17 13h3"/></symbol>
+<symbol id="i-shoe" viewBox="0 0 24 24"><path d="M2.5 18V8.5l3.8-.9 2.2 2.6 3.2-1.4 1.6 3.3 6 1.9a2.6 2.6 0 0 1 1.9 2.5V18z"/><path d="M2.5 14.8h11.2M9.6 10.3l.9 1.7M12.4 9.3l.9 1.7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2.5"/><path d="M15.5 8.5V5.5A2.5 2.5 0 0 0 13 3H5.5A2.5 2.5 0 0 0 3 5.5V13a2.5 2.5 0 0 0 2.5 2.5h3"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 3.5H6A2.5 2.5 0 0 0 3.5 6v12A2.5 2.5 0 0 0 6 20.5h4"/><path d="M15.5 7.5 20 12l-4.5 4.5M20 12H9.5"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15v5M16 17.5h5"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.4a8.5 8.5 0 1 1 15.6-4.6z"/><path d="M8.5 10h7M8.5 13.5h4.5"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.3-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
+</defs></svg>
 <style>
-header{position:relative;overflow:hidden;color:#141712;padding:14px 0 34px;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(20,23,18,.055) 22px 24px),radial-gradient(120% 90% at 85% 10%,#e4ff6a 0,transparent 60%),var(--band)}
-header::after{content:"42.195";position:absolute;right:-24px;bottom:-46px;font:700 clamp(110px,22vw,220px)/1 "PTT 45 Pride",sans-serif;color:rgba(20,23,18,.06);letter-spacing:-4px;pointer-events:none}
+header{position:relative;overflow:hidden;color:#141712;padding:max(10px,env(safe-area-inset-top)) 0 30px;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(20,23,18,.05) 22px 24px),radial-gradient(110% 90% at 88% 0,#ecff8a 0,transparent 58%),var(--band)}
+header::after{content:"42.195";position:absolute;right:-18px;bottom:-40px;font:700 clamp(110px,22vw,220px)/1 "PTT 45 Pride",sans-serif;color:rgba(20,23,18,.06);letter-spacing:-4px;pointer-events:none}
 header .wrap{position:relative;z-index:1}
-.ecg{position:absolute;left:0;right:0;bottom:4px;width:100%;height:34px;z-index:0;pointer-events:none}
-.ecg path{fill:none;stroke:rgba(20,23,18,.38);stroke-width:2;stroke-linejoin:round;stroke-dasharray:14 6;animation:ecg 1.2s linear infinite}
+.ecg{position:absolute;left:0;right:0;bottom:2px;width:100%;height:30px;z-index:0;pointer-events:none}
+.ecg path{fill:none;stroke:rgba(20,23,18,.3);stroke-width:2;stroke-linejoin:round;stroke-dasharray:14 6;animation:ecg 1.2s linear infinite}
 @keyframes ecg{to{stroke-dashoffset:-40}}
 .route{width:100%;height:auto;display:block;overflow:visible}
 .route .rbase{fill:none;stroke:#141712;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
@@ -63,27 +143,45 @@ header .wrap{position:relative;z-index:1}
 @keyframes bob{50%{transform:translateY(-3px)}}
 .pulse{animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}
-.top{display:flex;align-items:center;gap:8px;justify-content:space-between;min-height:36px}
-.top b{font-family:"PTT 45 Pride";font-weight:600;font-size:15px;opacity:.85}
-.hero{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,340px);gap:18px;align-items:end;margin-top:10px}
-.hero .rt{align-self:center}
-.big{text-shadow:4px 4px 0 rgba(255,255,255,.45)}
-.big{font-size:84px;font-weight:700;line-height:.9}
-.hero h1{font-size:30px;font-weight:700}
-.hero p{margin:6px 0 0;color:#2f3a0c;font-size:15px}
-nav{position:sticky;top:0;z-index:5;background:var(--band2);display:flex;gap:4px;padding:6px 12px;overflow-x:auto}
-nav a{flex:none;color:#e4f4ad;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500;font-size:15px;min-height:44px;display:flex;align-items:center}
-nav a[aria-current=page]{background:var(--band);color:#141712;box-shadow:0 0 0 4px rgba(205,245,34,.22),0 0 18px rgba(205,245,34,.45)}
-nav a{transition:background .2s}nav a:not([aria-current]):hover{background:rgba(205,245,34,.12)}
-@media(max-width:760px){.hero{grid-template-columns:auto minmax(0,1fr)}.hero .rt{grid-column:1/-1}}
-@media(max-width:520px){.big{font-size:64px}.hero h1{font-size:24px}}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:44px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand svg{width:30px;height:30px;flex:none;border-radius:9px}
+.brand b{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand span{font-size:13px;font-weight:500;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,330px);gap:6px 18px;align-items:center;margin-top:8px}
+.hero .rt{grid-column:3;grid-row:1/span 2}
+.big{font-size:96px;font-weight:700;line-height:.86;letter-spacing:-.04em;text-shadow:4px 4px 0 rgba(255,255,255,.45)}
+.hero h1{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.hero p{margin:4px 0 0;color:#36420f;font-size:14px}
+.hpills{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hpills span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;background:rgba(20,23,18,.88);color:#e8f7b0;font-size:13px;font-weight:600;white-space:nowrap}
+.hpills .ic{width:15px;height:15px;color:#cdf522;vertical-align:0}
+nav{position:sticky;top:0;z-index:20;display:flex;gap:4px;padding:8px max(16px,calc((100% - 848px)/2));overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--band2) 94%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);box-shadow:0 1px 0 rgba(205,245,34,.12)}
+nav a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;color:#c9d3ad;text-decoration:none;font-weight:500;font-size:15px;transition:background .2s,color .2s}
+nav a i{display:grid;place-items:center}
+nav a[aria-current=page]{background:var(--band);color:#141712;font-weight:600}
+nav a:not([aria-current]):hover{background:rgba(205,245,34,.1);color:#eef7cf}
+@media(max-width:760px){.hero{grid-template-columns:auto minmax(0,1fr)}.hero .rt{grid-column:1/-1;grid-row:auto;justify-self:center;width:min(100%,290px);margin-top:2px}}
+@media(max-width:700px){
+  :root{--tab:calc(62px + env(safe-area-inset-bottom,0px))}
+  .big{font-size:78px}.hero h1{font-size:20px}.brand span{display:none}
+  nav{position:fixed;top:auto;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:6px max(4px,var(--sl)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,var(--sr));overflow:visible;box-shadow:0 -1px 0 rgba(205,245,34,.14),0 -10px 30px -12px rgba(0,0,0,.5)}
+  nav a{flex-direction:column;justify-content:center;gap:3px;min-height:50px;padding:0;border-radius:12px;font-size:11px;line-height:1.1;color:#aab38f}
+  nav a i{width:54px;height:28px;border-radius:999px;transition:background .2s}
+  nav a .ic{width:22px;height:22px}
+  nav a[aria-current=page]{background:none;color:#eef7cf}
+  nav a[aria-current=page] i{background:var(--band);color:#141712}
+  nav a:not([aria-current]):hover{background:none}
+}
+@media(max-width:380px){.big{font-size:66px}}
 </style>
 <header>
   <div class="wrap">
-    <div class="top"><b>โค้ชวิ่ง · Buriram Marathon 2027</b><button id="logout" type="button" hidden>ออกจากระบบ</button></div>
+    <div class="top"><span class="brand"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="120" fill="#141712"/><path d="M128 396H296A56 56 0 0 0 296 284H216A56 56 0 0 1 216 172H340" fill="none" stroke="#cdf522" stroke-width="58" stroke-linecap="round"/><circle cx="122" cy="396" r="40" fill="#cdf522"/><path d="M366 190V84" stroke="#cdf522" stroke-width="26" stroke-linecap="round"/><path d="M366 76H438L414 106L438 136H366Z" fill="#cdf522" stroke="#cdf522" stroke-width="14" stroke-linejoin="round"/></svg><b>โค้ชวิ่ง</b><span>Buriram Marathon 2027</span></span><button id="logout" type="button" hidden>ออกจากระบบ</button></div>
     <div class="hero">
       <div class="big num" id="cd">–</div>
-      <div><h1 id="cdl">วันก่อนแข่งฟูลมาราธอน</h1><p id="goal">เสาร์ 23 ม.ค. 2027 · ปล่อยตัว 18:30 · เป้า 4:15–4:25</p></div>
+      <div><h1 id="cdl">วันก่อนแข่งฟูลมาราธอน</h1><p id="goal">เสาร์ 23 ม.ค. 2027 · ฟูลมาราธอน 42.195 กม.</p></div>
+      <div class="hpills"><span><svg class="ic"><use href="#i-clock"/></svg>ปล่อยตัว 18:30</span><span><svg class="ic"><use href="#i-flag"/></svg>เป้า 4:15–4:25</span><span><svg class="ic"><use href="#i-mp"/></svg>MP 6'05"–6'12"</span></div>
       <div class="rt"><svg class="route" id="route" viewBox="0 0 340 150" role="img" aria-label="เส้นทางจากวันเริ่มโปรแกรมถึงวันแข่ง">
         <path id="rpath" class="rbase" d="M16 128 C 44 116, 30 86, 62 82 S 104 106, 122 78 S 112 30, 152 32 S 194 70, 220 52 S 236 16, 270 20 S 312 62, 318 30"/>
         <path class="rdash" d="M16 128 C 44 116, 30 86, 62 82 S 104 106, 122 78 S 112 30, 152 32 S 194 70, 220 52 S 236 16, 270 20 S 312 62, 318 30"/>
@@ -98,74 +196,159 @@ nav a{transition:background .2s}nav a:not([aria-current]):hover{background:rgba(
 <svg class="ecg" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 H180 l10 -14 l10 24 l8 -18 l6 8 H420 l10 -14 l10 24 l8 -18 l6 8 H660 l10 -14 l10 24 l8 -18 l6 8 H900 l10 -14 l10 24 l8 -18 l6 8 H1200"/></svg>
 </header>
 <nav aria-label="หน้า">
-  <a href="#today">วันนี้</a><a href="#plan">แผนซ้อม</a><a href="#log">บันทึกผล</a><a href="#race">แผนวันแข่ง</a><a href="#vo2">VO2 Max</a><a href="#tools">เครื่องมือวันแข่ง</a>
+  <a href="#today"><i><svg class="ic"><use href="#i-today"/></svg></i>วันนี้</a><a href="#plan"><i><svg class="ic"><use href="#i-plan"/></svg></i>แผนซ้อม</a><a href="#log"><i><svg class="ic"><use href="#i-log"/></svg></i>บันทึก</a><a href="#race"><i><svg class="ic"><use href="#i-flag"/></svg></i>วันแข่ง</a><a href="#vo2"><i><svg class="ic"><use href="#i-vo2"/></svg></i>VO2</a><a href="#tools"><i><svg class="ic"><use href="#i-tools"/></svg></i>เครื่องมือ</a>
 </nav>
 
 <style>
-main{padding:18px 0 60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.stack-v>*+*{margin-top:16px}
-h2{font-size:24px;font-weight:600;margin-bottom:10px}
+main{padding:18px 0 calc(var(--tab) + 48px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 1px 2px var(--sh),0 14px 34px -24px var(--sh)}
+.stack-v>*+*{margin-top:14px}
+h2{font-size:26px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
 h3{font-size:18px;font-weight:600}
 .mute{color:var(--mute)}
 .small{font-size:14px}
-.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;color:#fff;background:#8a7d75;white-space:nowrap}
-.t-rest{background:#8a7d75}.t-recovery{background:#b08a5a}.t-easy{background:#0b7a7c}.t-interval{background:#e0512f}.t-long{background:#3d5a00}.t-mp{background:#6a45c9}.t-race{background:#111}
-.btn{border:0;border-radius:12px;padding:12px 18px;min-height:44px;font-weight:600;background:var(--btn);color:var(--btnink)}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ch .ct{flex:1}.ch h2,.ch h3{margin:0}
+.ch .ct>.mute{display:block;line-height:1.3;margin-top:2px}
+.ci{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--soft);color:var(--acc)}
+.lead{margin:-4px 0 12px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;line-height:1.5;padding:2px 10px 2px 7px;border-radius:999px;color:var(--tc,var(--mute));background:color-mix(in srgb,var(--tc,var(--mute)) 14%,transparent);white-space:nowrap;vertical-align:1px}
+.chip .ic{width:15px;height:15px;vertical-align:0}
+.t-rest{--tc:light-dark(#746c66,#bdb5ae)}.t-recovery{--tc:light-dark(#9a6526,#e9b97c)}.t-easy{--tc:light-dark(#07777a,#52d7da)}.t-interval{--tc:light-dark(#cf3d19,#ff8060)}.t-long{--tc:light-dark(#3c6900,#b9e64e)}.t-mp{--tc:light-dark(#6040c4,#b29aff)}.t-race{--tc:light-dark(#141712,#cdf522)}
+.tico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--tc,var(--mute));background:color-mix(in srgb,var(--tc,var(--mute)) 14%,transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:11px 18px;min-height:46px;font-weight:600;background:var(--btn);color:var(--btnink);text-decoration:none;transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.97)}
 .btn.ghost{background:var(--soft);color:var(--ink)}
-.btn.done{background:#2e7d32;color:#fff}
+.btn.done{background:var(--ok);color:#fff}
+.btn[disabled]{opacity:.55}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.today-title{font-size:30px;font-weight:700;margin:10px 0 8px}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
-.kv div{background:var(--soft);border-radius:12px;padding:10px 12px}
-.kv span{display:block;font-size:13px;color:var(--mute)}
-.kv b{font-family:"PTT 45 Pride";font-size:19px;font-weight:600}
-.bar{height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:999px;background:repeating-linear-gradient(45deg,var(--acc) 0 10px,color-mix(in srgb,var(--acc) 70%,#fff) 10px 20px);background-size:28px 28px;animation:slide 1s linear infinite;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:14px 0}
+.kv div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.kv span{display:block;font-size:12px;color:var(--mute)}
+.kv b{font:700 21px/1.25 "PTT 45 Pride",sans-serif}
+.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:repeating-linear-gradient(45deg,var(--bar) 0 10px,color-mix(in srgb,var(--bar) 78%,var(--card)) 10px 20px);background-size:28px 28px;animation:slide 1s linear infinite;transition:width .8s cubic-bezier(.2,.8,.2,1)}
 @keyframes slide{to{background-position:28px 0}}
-.card{transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-2px);box-shadow:0 10px 30px -18px rgba(20,23,18,.45)}
-.hero-card{position:relative;overflow:hidden}.hero-card>*{position:relative;z-index:1}
-.wm{position:absolute!important;z-index:0!important;right:-8px;bottom:-34px;font:700 150px/1 "PTT 45 Pride",sans-serif;color:var(--soft);letter-spacing:-6px;pointer-events:none;user-select:none}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#141712;color:#d6ff2e;padding:12px 18px;border-radius:999px;font-weight:600;z-index:50;transition:.35s;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.hero-card{position:relative;overflow:hidden;color-scheme:dark;color:var(--ink);border-color:rgba(205,245,34,.18);background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(205,245,34,.035) 22px 24px),radial-gradient(90% 70% at 100% 0,rgba(205,245,34,.2),transparent 65%),#141712}
+.hero-card>*{position:relative;z-index:1}
+.wm{position:absolute!important;z-index:0!important;right:-26px;bottom:-30px;width:200px;height:200px;color:#cdf522;opacity:.07;pointer-events:none}
+.wm .ic{width:100%;height:100%;stroke-width:1.4}
+.hk{display:flex;align-items:flex-end;gap:16px;margin:14px 0 6px}
+.hk .knum{font:700 76px/.82 "PTT 45 Pride",sans-serif;letter-spacing:-.04em;color:#cdf522}
+.hk .knum small{font-size:18px;letter-spacing:0;margin-inline-start:4px;color:#e8f7b0}
+.today-title{font-size:28px;font-weight:700;margin:12px 0 6px;letter-spacing:-.01em}
+.hk .today-title{margin:0 0 2px}
+.hero-card .kv div{background:rgba(255,255,255,.06)}
+.hero-card .btn.ghost{background:rgba(255,255,255,.09)}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 22px);transform:translate(-50%,30px);opacity:0;background:#141712;color:#d6ff2e;padding:12px 18px;border-radius:999px;font-weight:600;z-index:50;transition:.35s;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px);text-align:center}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .note{white-space:pre-wrap;font-size:15px}
-.empty{padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.li:first-of-type{border-top:0}
+.li .grow{flex:1}
 </style>
 <main><div class="wrap" id="view"><p class="mute">กำลังโหลด…</p></div></main>
 
 <style>
+/* plan */
 .week{margin-bottom:22px}
-.week-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.day{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-bottom:1px solid var(--line);background:var(--card)}
-.day:first-of-type{border-radius:14px 14px 0 0}.day:last-of-type{border-radius:0 0 14px 14px;border-bottom:0}
-.day.is-today{outline:2px solid var(--acc);outline-offset:-2px}
-.day .d{font-family:"PTT 45 Pride";font-weight:600;line-height:1.15}
-.day .d small{display:block;font-family:"PTT 45 Pride";font-weight:400;color:var(--mute);font-size:13px}
-.day details summary{cursor:pointer;list-style:none;font-weight:600}
+.week-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.days{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 14px 34px -26px var(--sh)}
+.day{display:grid;grid-template-columns:44px 42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.day:first-child{border-top:0}
+.day.is-today{background:color-mix(in srgb,var(--band) 12%,var(--card));box-shadow:inset 4px 0 0 var(--band)}
+.day .d{font-weight:700;font-size:15px;line-height:1.1;text-align:center}
+.day .d small{display:block;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}
+.day details summary{cursor:pointer;list-style:none;font-weight:600;line-height:1.35}
 .day details summary::-webkit-details-marker{display:none}
+.day details summary small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
 .day details p{margin:6px 0 0;font-size:15px;color:var(--mute)}
-.tick{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;font-size:20px;color:#2e7d32;font-weight:700}
-.tick[aria-pressed=true]{background:#2e7d32;border-color:#2e7d32;color:#fff}
-form label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
-form input,form select,form textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+.day.rest summary{color:var(--mute);font-weight:500}
+.tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;display:grid;place-items:center;color:var(--mute);transition:background .2s,border-color .2s,color .2s}
+.tick .ic{width:22px;height:22px;stroke-width:2.5}
+.tick[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+form label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);margin-bottom:5px}
+form label .ic{width:17px;height:17px;color:var(--acc)}
+form input,form select,form textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:46px}
+form input:focus,form select:focus,form textarea:focus{border-color:var(--acc)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-.run{padding:14px 0;border-bottom:1px solid var(--line)}
-.run:last-child{border-bottom:0}
-.wkbar{display:grid;grid-template-columns:88px minmax(0,1fr) 72px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.run{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.run:first-of-type{border-top:0}
+.run .km{font:700 26px/1 "PTT 45 Pride",sans-serif;text-align:end;letter-spacing:-.02em}
+.run .km small{font-size:13px;font-weight:500;color:var(--mute);margin-inline-start:2px}
+.run details{grid-column:2/-1}
 table{border-collapse:collapse;width:100%}
-th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);font-size:15px}
-th{font-size:13px;color:var(--mute);font-weight:600}
-.check{display:flex;gap:10px;align-items:center;min-height:44px}
-.check input{width:22px;height:22px;accent-color:var(--acc)}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);font-size:15px}
+th{font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.02em}
+tr:last-child td{border-bottom:0}
+.check{display:flex;gap:12px;align-items:center;min-height:46px;padding:4px 0;border-top:1px solid var(--line);cursor:pointer}
+.check:first-of-type{border-top:0}
+.check input{appearance:none;-webkit-appearance:none;margin:0;width:24px;height:24px;flex:none;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;background:var(--card)}
+.check input:checked{background:var(--ok);border-color:var(--ok)}
+.check input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.check:has(input:checked) span{color:var(--mute);text-decoration:line-through}
 #vo2svg{width:100%;height:260px;display:block}
 .status{font-size:14px;color:var(--mute);margin-top:8px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+/* diagrams */
+.dia{position:relative}
+.tl{position:relative;padding-top:4px}
+.tl-ph,.tl-cols,.tl-dates{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.tl-ph span{font-size:12px;font-weight:700;padding:4px 6px;border-radius:8px;color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.tl-cols{height:166px;margin-top:8px;align-items:end}
+.tl-c{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.tl-c b{font:700 15px/1 "PTT 45 Pride",sans-serif;margin-bottom:4px;position:relative;z-index:3;background:var(--card);padding:1px 3px;border-radius:5px}
+.tl-c b small{font-size:11px;font-weight:500;color:var(--mute)}
+.tl-c .tb{position:relative;width:min(56px,70%);border-radius:10px 10px 4px 4px;background:color-mix(in srgb,var(--tc) 22%,transparent);border:1.5px solid color-mix(in srgb,var(--tc) 60%,transparent);overflow:hidden;min-height:4px}
+.tl-c .tb i{position:absolute;left:0;right:0;bottom:0;background:var(--tc)}
+.tl-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;justify-items:center;margin-top:8px;width:100%}
+.tl-dots i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--tc,var(--line))}
+.tl-dots i.ok{background:var(--tc)}
+.tl-dates span{font-size:11px;color:var(--mute);text-align:center;margin-top:4px}
+.tl-now{position:absolute;top:40px;bottom:18px;width:0;border-inline-start:2px dashed var(--hot);z-index:2}
+.tl-now span{position:absolute;top:-2px;left:4px;font-size:11px;font-weight:700;color:#fff;background:var(--hot);padding:1px 7px;border-radius:999px;white-space:nowrap}
+.tl-now.flip span{left:auto;right:4px}
+.vol{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;height:170px;align-items:end;margin-top:6px}
+.vc{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;border-radius:10px;padding:0 2px}
+.vc.now{background:color-mix(in srgb,var(--band) 16%,transparent)}
+.vb{display:flex;align-items:flex-end;justify-content:center;gap:3px;min-height:0}
+.vb>div{flex:0 1 16px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.vb em{font:600 11px/1 "PTT 45 Pride",sans-serif;font-style:normal;margin-bottom:3px;white-space:nowrap}
+.vb i{display:block;width:100%;border-radius:5px 5px 2px 2px;min-height:2px}
+.vb .p i{border:1.5px dashed var(--mute);background:color-mix(in srgb,var(--mute) 10%,transparent)}
+.vb .p em{color:var(--mute);font-weight:500}
+.vb .d i{background:var(--bar)}
+.vc.now .vb .d i{background:light-dark(#141712,#cdf522);box-shadow:0 0 0 2px var(--band)}
+.vc span{font-size:11px;color:var(--mute);text-align:center;line-height:1.15;padding:5px 0 3px}
+.vc.now span{color:var(--ink);font-weight:700}
+.zbar{position:relative;margin:34px 0 30px}
+.zs{display:flex;height:34px;border-radius:10px;overflow:hidden}
+.zs div{display:flex;flex-direction:column;justify-content:center;align-items:center;color:#141712;line-height:1.05;border-inline-start:2px solid var(--card)}
+.zs div:first-child{border:0}
+.zs b{font-size:13px}.zs small{font-size:10px;opacity:.8}
+.z1{background:#b7c0c6}.z2{background:#53c7c9}.z3{background:#cdf522}.z4{background:#f6a33a}.z5{background:#e5573a;color:#fff!important}
+.ztg{position:absolute;top:-8px;height:50px;border:2.5px solid var(--ink);border-radius:12px;box-shadow:0 0 0 2px var(--card)}
+.ztg span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--ink);color:var(--card);padding:1px 8px;border-radius:999px}
+.zmk{position:absolute;top:36px;width:0;height:0;border:7px solid transparent;border-bottom-color:var(--ink);margin-left:-7px}
+.zmk span{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:var(--ink);font-weight:600}
+#course{width:100%;display:block;overflow:visible}
+#course text{font-family:"PTT 45 Pride",sans-serif}#course .m{fill:var(--mute)}
+.wkstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.wkstrip div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;border-radius:14px;background:var(--soft);font-size:12px;color:var(--mute);position:relative}
+.wkstrip div.now{background:color-mix(in srgb,var(--band) 30%,var(--card));color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 2px light-dark(#141712,#cdf522)}
+.wkstrip .ic{width:18px;height:18px;color:var(--tc,var(--mute))}
+.wkstrip b{font-size:12px;color:var(--ink);line-height:1}
+.wkstrip div.ok::after{content:"";position:absolute;top:-4px;right:-2px;width:16px;height:16px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;box-shadow:0 0 0 2px var(--card)}
+.wbig{display:flex;align-items:baseline;gap:6px;margin:2px 0 10px}
+.wbig b{font:700 44px/1 "PTT 45 Pride",sans-serif;letter-spacing:-.03em}
+.wbig span{color:var(--mute);font-size:15px}
 </style>
 
 <style>
 /* readiness check-in */
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;margin-top:14px;border-radius:14px;padding:14px 16px;border:2px solid var(--vc,var(--line));background:color-mix(in srgb,var(--vc,var(--soft)) 12%,var(--card))}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;margin-top:14px;border-radius:16px;padding:14px 16px;border:2px solid var(--vc,var(--line));background:color-mix(in srgb,var(--vc,var(--soft)) 12%,var(--card))}
 .verdict p{margin:4px 0 0}.verdict ul{margin:6px 0 0;padding-inline-start:18px}
 .v-go{--vc:#2e9d36}.v-ease{--vc:#d99a00}.v-rest{--vc:#e0512f}
 .vt{font:700 24px/1.15 "PTT 45 Pride",sans-serif}
@@ -176,29 +359,30 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .spark{width:100%;height:44px;display:block;margin-top:10px}
 /* tools */
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
-.presets button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-weight:500}
+.presets button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-weight:500}
+.presets .ic{width:17px;height:17px}
 .hmeter{position:relative;height:14px;border-radius:999px;background:linear-gradient(90deg,#2e9d36,#cdf522 25%,#f2b705 50%,#e0512f 80%,#9b1d1d);margin:6px 0 4px}
 .hmeter i{position:absolute;top:-5px;width:6px;height:24px;margin-inline-start:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
 .hscale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
-.ftw{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;margin:10px 0 14px}
+.ftw{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center;margin:6px 0 14px}
 .ringbox{position:relative;width:150px;height:150px}
 .ring{width:150px;height:150px;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:12}
-.ring .rbg{stroke:var(--soft)}.ring .rfg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ring .rbg{stroke:var(--soft)}#fuelbox:not(:has(#ft-gel)) .rfg{stroke:color-mix(in srgb,var(--bar) 22%,var(--soft))}.ring .rfg{stroke:var(--bar);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 .ft-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.ft-c b{font:700 32px/1 "PTT 45 Pride",sans-serif}
+.ft-c b{font:700 34px/1 "PTT 45 Pride",sans-serif;font-variant-numeric:tabular-nums}
 #fuelc.due .rfg{stroke:#e0512f}#fuelc.due .ft-c b{color:#e0512f}
-.ftstat div{padding:4px 0}.ftstat b{font:600 20px "PTT 45 Pride",sans-serif}
-.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gl span{background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px}
-.btn.xl{flex:1 1 200px;min-height:56px;font-size:18px}
-.fpill{position:fixed;right:12px;bottom:12px;z-index:40;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:#141712;color:#cdf522;text-decoration:none;font:600 15px "PTT 45 Pride",sans-serif;border:1px solid rgba(205,245,34,.45);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.ftstat div{padding:5px 0;border-top:1px solid var(--line)}.ftstat div:first-child{border:0}.ftstat b{font:700 21px "PTT 45 Pride",sans-serif;font-variant-numeric:tabular-nums}
+.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gl span{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:2px 10px 2px 6px;font-size:13px}.gl .ic{width:14px;height:14px;color:var(--acc)}
+.btn.xl{flex:1 1 200px;min-height:58px;font-size:18px;border-radius:16px}
+.fpill{position:fixed;right:max(12px,var(--sr));bottom:calc(var(--tab) + 12px);z-index:40;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:#141712;color:#cdf522;text-decoration:none;font:600 15px "PTT 45 Pride",sans-serif;border:1px solid rgba(205,245,34,.45);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .fpill[hidden]{display:none}
 .fpill i{width:10px;height:10px;border-radius:50%;background:#cdf522;animation:blink 1.4s ease-in-out infinite}
 @keyframes blink{50%{opacity:.3}}
 .fpill.due{background:#c43d1f;color:#fff}
-.gelban{position:fixed;left:0;right:0;top:0;z-index:70;display:flex;align-items:center;justify-content:center;min-height:72px;padding:14px 16px;background:#c43d1f;color:#fff;font:700 20px/1.3 "PTT 45 Pride",sans-serif;text-align:center;text-decoration:none;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.gelban{position:fixed;left:0;right:0;top:0;z-index:70;display:flex;align-items:center;justify-content:center;min-height:72px;padding:max(14px,env(safe-area-inset-top)) 16px 14px;background:#c43d1f;color:#fff;font:700 20px/1.3 "PTT 45 Pride",sans-serif;text-align:center;text-decoration:none;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 .gelban[hidden]{display:none}.fpill.due i{background:#fff}
-body.fueling .toast{bottom:76px}
+body.fueling .toast{bottom:calc(var(--tab) + 76px)}
 .band{max-width:380px;margin:14px auto 0;border:1px solid rgba(205,245,34,.22);padding:22px 18px 18px;border-radius:28px;color:#cdf522;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(205,245,34,.05) 22px 24px),radial-gradient(90% 50% at 90% 0,rgba(205,245,34,.18),transparent 70%),#141712;box-shadow:0 18px 40px -20px rgba(0,0,0,.6)}
 .bh{display:flex;justify-content:space-between;gap:8px;font:600 13px "PTT 45 Pride",sans-serif;letter-spacing:.06em;color:#e4f4ad}
 .bt{font:700 54px/1 "PTT 45 Pride",sans-serif;margin:8px 0 2px;letter-spacing:-1px}
@@ -211,7 +395,7 @@ body.fueling .toast{bottom:76px}
 .bg2{margin-top:10px;padding-top:10px;border-top:2px dashed rgba(205,245,34,.35);font-size:14px;color:#e4f4ad}
 .bg2 b{color:#cdf522;font-family:"PTT 45 Pride",sans-serif}
 .bfoot{margin-top:10px;font:600 15px "PTT 45 Pride",sans-serif;color:#fff;text-align:center}
-@media(max-width:400px){.ringbox,.ring{width:128px;height:128px}.ftw{grid-template-columns:128px minmax(0,1fr);gap:12px}.ft-c b{font-size:28px}.bt{font-size:46px}.brow b{font-size:25px}}
+@media(max-width:400px){.ringbox,.ring{width:128px;height:128px}.ftw{grid-template-columns:128px minmax(0,1fr);gap:12px}.ft-c b{font-size:28px}.bt{font-size:46px}.brow b{font-size:25px}.hk .knum{font-size:64px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
@@ -222,11 +406,11 @@ body.fueling .toast{bottom:76px}
 const RACE = new Date(2027,0,23,18,30);
 const TYPES = {rest:'พัก',recovery:'ฟื้นตัว',easy:'Easy',interval:'Interval',long:'Long Run',mp:'เพซแข่ง',race:'วันแข่ง'};
 const PHASES = [
-  ['2026-12-21','2026-12-27','สัปดาห์นี้ · ฟื้นตัวจาก 24 กม.'],
-  ['2026-12-28','2027-01-03','สัปดาห์ 1 · พีค'],
-  ['2027-01-04','2027-01-10','สัปดาห์ 2 · ซ้อมเพซแข่ง'],
-  ['2027-01-11','2027-01-17','สัปดาห์ 3 · ลดระยะ (Taper)'],
-  ['2027-01-18','2027-01-24','สัปดาห์ 4 · สัปดาห์แข่ง']
+  ['2026-12-21','2026-12-27','สัปดาห์นี้ · ฟื้นตัวจาก 24 กม.','ฟื้นตัว'],
+  ['2026-12-28','2027-01-03','สัปดาห์ 1 · พีค','พีค'],
+  ['2027-01-04','2027-01-10','สัปดาห์ 2 · ซ้อมเพซแข่ง','เพซแข่ง'],
+  ['2027-01-11','2027-01-17','สัปดาห์ 3 · ลดระยะ (Taper)','Taper'],
+  ['2027-01-18','2027-01-24','สัปดาห์ 4 · สัปดาห์แข่ง','แข่ง']
 ];
 const DOW = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
 const MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -276,6 +460,83 @@ function planFor(s){return S.plan.find(p=>p.date===s)}
 function runsIn(a,b){return S.runs.filter(r=>r.date>=a&&r.date<=b)}
 function sumKm(arr){return Math.round(arr.reduce((t,x)=>t+num(x.km),0)*10)/10}
 
+/* ---------- icons + small view helpers ---------- */
+const ic=(n,c)=>'<svg class="ic'+(c?' '+c:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+const tic=t=>ic(TYPES[t]?t:'easy');
+const chip=t=>'<span class="chip t-'+esc(t)+'">'+tic(t)+esc(TYPES[t]||t||'วิ่ง')+'</span>';
+const hd=(i,title,meta,tag)=>{tag=tag||'h3';return '<div class="ch"><span class="ci">'+ic(i)+'</span><div class="ct"><'+tag+'>'+title+'</'+tag+'>'+(meta?'<span class="small mute">'+meta+'</span>':'')+'</div></div>'};
+const dm=s=>{const d=parse(s);return d.getDate()+' '+MON[d.getMonth()]};
+const ranOn=d=>S.runs.some(r=>r.date===d);
+
+/* ---------- diagrams ---------- */
+const ZONES=[[1,0,135],[2,136,147],[3,148,159],[4,160,170],[5,171,999]];
+function hrRange(s){s=String(s||'');let m=s.match(/(\d{2,3})\s*[–-]\s*(\d{2,3})/);if(m)return [+m[1],+m[2]];m=s.match(/[≤<]\s*(\d{2,3})/);if(m){const hi=+m[1];return [hi>145?136:110,hi]}return null}
+function zonesCard(p){
+  const lo=110,hi=185,pc=v=>(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*100,bd=[lo,135.5,147.5,159.5,170.5,hi];
+  const tg=p?hrRange(p.hr):null, last=[...S.runs].filter(r=>num(r.hr)).sort((a,b)=>a.date<b.date?1:-1)[0];
+  let h='<section class="card">'+hd('heart','โซนชีพจร',tg?esc(TYPES[p.type]||'')+' วันนี้':'วันนี้ไม่มีเป้าชีพจร')+'<div class="zbar">';
+  h+='<div class="zs">'+ZONES.map(([z,a,b],i)=>'<div class="z'+z+'" style="width:'+(pc(bd[i+1])-pc(bd[i])).toFixed(2)+'%"><b>Z'+z+'</b><small>'+(z===1?'&lt;135':z===5?'171+':a+'–'+b)+'</small></div>').join('')+'</div>';
+  if(tg)h+='<div class="ztg" style="left:'+pc(tg[0]-.5).toFixed(2)+'%;width:'+(pc(tg[1]+.5)-pc(tg[0]-.5)).toFixed(2)+'%"><span>เป้า '+tg[0]+'–'+tg[1]+'</span></div>';
+  if(last){const x=pc(num(last.hr));h+='<div class="zmk" style="left:'+x.toFixed(2)+'%"><span style="'+(x>80?'left:auto;right:-8px;transform:none':x<20?'left:-8px;transform:none':'')+'">วิ่งล่าสุด '+esc(num(last.hr))+'</span></div>'}
+  return h+'</div></section>';
+}
+function weekStrip(m,t){
+  let h='<div class="wkstrip">';
+  for(let i=0;i<7;i++){const d=addDays(m,i),p=planFor(d),ran=sumKm(runsIn(d,d)),ok=(p&&p.done)||ran>0,k=ran||num(p?.km);
+    h+='<div class="'+(p?'t-'+esc(p.type):'')+(d===t?' now':'')+(ok?' ok':'')+'" aria-label="'+esc(thd(d)+(p?' '+(TYPES[p.type]||p.type):'')+(k?' '+k+' กม.':'')+(ok?' ซ้อมแล้ว':''))+'"><span>'+esc(DOW[parse(d).getDay()])+'</span>'+(p?tic(p.type):'<i style="height:18px;line-height:18px">·</i>')+'<b class="num">'+(k?esc(k):'–')+'</b></div>'}
+  return h+'</div>';
+}
+function timeline(t){
+  const PHT=['recovery','interval','mp','easy','race'], n=PHASES.length;
+  const wk=PHASES.map(([s,e,,sh],i)=>({s,sh,i,pk:sumKm(S.plan.filter(x=>x.date>=s&&x.date<=e)),dk:sumKm(runsIn(s,e)),days:Array.from({length:7},(_,k)=>addDays(s,k))}));
+  const mx=Math.max(1,...wk.map(w=>Math.max(w.pk,w.dk)));
+  let h='<div class="tl" style="--n:'+n+'">';
+  h+='<div class="tl-ph">'+wk.map(w=>'<span class="t-'+PHT[w.i%5]+'">'+esc(w.sh)+'</span>').join('')+'</div><div class="tl-cols">';
+  h+=wk.map(w=>{const top=Math.max(w.pk,w.dk);return '<div class="tl-c t-'+PHT[w.i%5]+'">'+(w.dk?'<small class="small" style="font-size:11px;color:var(--tc);font-weight:700;white-space:nowrap">วิ่ง '+w.dk+'</small>':'')+'<b class="num">'+w.pk+'<small> กม.</small></b><div class="tb" style="height:'+(top/mx*60).toFixed(1)+'%"><i style="height:'+(top?w.dk/top*100:0).toFixed(1)+'%"></i></div><div class="tl-dots">'+w.days.map(d=>{const p=planFor(d);return '<i class="'+(p?'t-'+esc(p.type):'')+((p&&p.done)||ranOn(d)?' ok':'')+'"></i>'}).join('')+'</div></div>'}).join('');
+  h+='</div><div class="tl-dates">'+wk.map(w=>'<span>'+esc(dm(w.s))+'</span>').join('')+'</div>';
+  const di=Math.round((parse(t)-parse(PHASES[0][0]))/864e5);
+  if(di>=0&&di<n*7){const w=Math.floor(di/7),f=(w+(di%7+.5)/7)/n;h+='<div class="tl-now'+(f>.7?' flip':'')+'" style="left:calc((100% - '+(n-1)*4+'px) * '+f.toFixed(4)+' + '+w*4+'px)"><span>วันนี้</span></div>'}
+  return h+'</div>';
+}
+function volChart(){
+  const cm=monday(today()), wk={}, add=(m,k,v)=>{(wk[m]??={p:0,d:0})[k]+=v};
+  S.runs.forEach(r=>add(monday(r.date),'d',num(r.km)));S.plan.forEach(p=>add(monday(p.date),'p',num(p.km)));
+  const ks=Object.keys(wk).sort();if(!ks.length)return '<div class="empty">ยังไม่มีข้อมูล</div>';
+  let a=ks[0];if(a<addDays(cm,-42))a=addDays(cm,-42);
+  const cols=[];for(let m=a;m<=ks[ks.length-1]&&cols.length<11;m=addDays(m,7))cols.push(m);
+  const mx=Math.max(1,...cols.map(m=>Math.max(wk[m]?.p||0,wk[m]?.d||0)));
+  const bar=(k,v)=>'<div class="'+k+'"><em>'+(v?Math.round(v):'')+'</em><i style="height:'+(v/mx*84).toFixed(1)+'%"></i></div>';
+  return '<div class="vol" style="--n:'+cols.length+'" role="img" aria-label="ระยะรายสัปดาห์ วิ่งจริงเทียบแผน">'+cols.map(m=>{const v=wk[m]||{p:0,d:0};
+    return '<div class="vc'+(m===cm?' now':'')+'"><div class="vb">'+(v.p||m>=cm?bar('p',v.p):'')+(m>cm?'':bar('d',v.d))+'</div><span>'+parse(m).getDate()+'<br>'+MON[parse(m).getMonth()]+'</span></div>'}).join('')+'</div>';
+}
+const SEGC=[['#0b8f91','#fff'],['#cdf522','#141712'],['#e0512f','#fff'],['#6a45c9','#fff']];
+function drawCourse(){
+  const svg=$('course'), r=S.race;if(!svg||!r)return;
+  const W=Math.max(280,svg.clientWidth||600), P=10, D=42.195, x=k=>P+Math.max(0,Math.min(k,D))/D*(W-2*P);
+  const T=tsec($('tgt')?.value)||tsec('4:18:00'), per=T/D, clock=s=>{const d=new Date(RACE.getTime()+s*1000);return pad(d.getHours())+':'+pad(d.getMinutes())};
+  const segs=(r.segments||[]).map((s,i)=>({a:num(s.from),b:Math.min(D,num(s.to)||D),pace:String(s.pace??''),hr:String(s.hr??''),c:SEGC[i%4]}));
+  const ends=[], LH=40;
+  const tl=v=>v.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,'').length;
+  segs.forEach(s=>{const w=Math.max(tl(s.pace)*7.4,tl(s.hr)*7+18)+12;let x0=x(s.a);if(x0+w>W)x0=Math.max(0,W-w);let row=ends.findIndex(e=>e<=x0);if(row<0){row=ends.length;ends.push(0)}ends[row]=x0+w+4;s.x0=x0;s.row=row});
+  const by=ends.length*LH+6, bh=30, gy=by+bh+10, H=gy+86;
+  let g='<defs><clipPath id="cclip"><rect x="'+P+'" y="'+by+'" width="'+(W-2*P)+'" height="'+bh+'" rx="10"/></clipPath></defs>';
+  segs.forEach(s=>{const ly=s.row*LH, px=x(s.a)+(s.a?0:0);
+    g+='<rect x="'+(px-1.5).toFixed(1)+'" y="'+(ly+3)+'" width="3" height="'+(by-ly-3)+'" rx="1.5" fill="'+s.c[0]+'"/>';
+    g+='<text x="'+(s.x0+8).toFixed(1)+'" y="'+(ly+16)+'" font-size="14" font-weight="700" fill="currentColor">'+esc(s.pace)+'</text>';
+    if(s.hr)g+='<g fill="none" stroke="#e0512f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><use href="#i-heart" x="'+(s.x0+8).toFixed(1)+'" y="'+(ly+21)+'" width="14" height="14"/></g><text x="'+(s.x0+26).toFixed(1)+'" y="'+(ly+33)+'" font-size="12" class="m">'+esc(s.hr)+'</text>'});
+  g+='<g clip-path="url(#cclip)">'+segs.map(s=>'<rect x="'+x(s.a).toFixed(1)+'" y="'+by+'" width="'+(x(s.b)-x(s.a)+.5).toFixed(1)+'" height="'+bh+'" fill="'+s.c[0]+'"/>'+(x(s.b)-x(s.a)>44?'<text x="'+((x(s.a)+x(s.b))/2).toFixed(1)+'" y="'+(by+20)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+s.c[1]+'">กม. '+esc(s.a)+'–'+esc(s.b===D?42.2:s.b)+'</text>':'')).join('')+'</g>';
+  const hx=x(D/2);
+  g+='<line x1="'+hx.toFixed(1)+'" x2="'+hx.toFixed(1)+'" y1="'+(by-6)+'" y2="'+(gy+42)+'" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>';
+  const gels=(r.fuel||[]).map(f=>{const m=String(f.at||'').match(/กม\.?\s*([\d.]+)/);return m?+m[1]:null}).filter(k=>k!=null&&k>0&&k<=D);
+  g+=gels.map(k=>'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-gel" x="'+(x(k)-8).toFixed(1)+'" y="'+gy+'" width="16" height="16"/></g><text x="'+x(k).toFixed(1)+'" y="'+(gy+30)+'" text-anchor="middle" font-size="11" class="m">'+k+'</text>').join('');
+  const hl='ครึ่งทาง '+hms(per*D/2)+' · '+clock(per*D/2), hw=hl.length*6.6;
+  g+='<text x="'+Math.max(P+hw/2,Math.min(W-P-hw/2,hx)).toFixed(1)+'" y="'+(gy+58)+'" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">'+hl+'</text>';
+  g+='<text x="'+P+'" y="'+(gy+80)+'" font-size="12" class="m">ปล่อยตัว 18:30</text><text x="'+(W-P)+'" y="'+(gy+80)+'" text-anchor="end" font-size="12" font-weight="700" fill="currentColor">เส้นชัย '+hms(T)+' · '+clock(T)+'</text>';
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.height=H+'px';svg.innerHTML=g;
+  const cap=$('coursecap');if(cap)cap.textContent='เจลระหว่างทาง '+gels.length+' ซอง (ตัวเลขใต้ไอคอน = กม.) · เส้นประ = ครึ่งทาง · เวลาผ่านคิดจากเป้า '+hms(T);
+}
+const cro=new ResizeObserver(()=>drawCourse());
+
 /* ---------- views ---------- */
 function vToday(){
   const t=today(), p=planFor(t), m=monday(t), e=addDays(m,6);
@@ -283,22 +544,21 @@ function vToday(){
   const next=S.plan.filter(x=>x.date>t).sort((a,b)=>a.date<b.date?-1:1).slice(0,3);
   const notes=[...S.notes].sort((a,b)=>(b.date||'')<(a.date||'')?-1:1).slice(0,3);
   let h='<div class="stack-v">';
-  h+='<section class="card hero-card">'+(p?'<span class="wm" aria-hidden="true">'+esc(num(p.km)?p.km+'K':(p.type==='race'?'42K':'REST'))+'</span>':'')+'<div class="row"><span class="mute">'+esc(thd(t))+'</span>'+(p?'<span class="chip t-'+esc(p.type)+'">'+esc(TYPES[p.type]||p.type)+'</span>':'')+'</div>';
+  h+='<section class="card hero-card'+(p?' t-'+esc(p.type):'')+'">'+(p?'<span class="wm" aria-hidden="true">'+tic(p.type)+'</span>':'')+'<div class="row"><span class="mute">'+esc(thd(t))+'</span>'+(p?chip(p.type):'')+'</div>';
   if(p){
-    h+='<h2 class="today-title">'+esc(p.title)+'</h2><p style="margin:0">'+esc(p.detail)+'</p><div class="kv">';
-    if(num(p.km))h+='<div><span>ระยะโดยประมาณ</span><b>'+esc(p.km)+' กม.</b></div>';
-    if(p.pace)h+='<div><span>เพซเป้า</span><b>'+esc(p.pace)+'</b></div>';
-    if(p.hr)h+='<div><span>ชีพจร</span><b>'+esc(p.hr)+'</b></div>';
-    h+='</div><div class="row"><button class="btn '+(p.done?'done':'')+'" data-done="'+esc(p.date)+'">'+(p.done?'✓ ซ้อมแล้ว':'ทำเครื่องหมายว่าซ้อมแล้ว')+'</button><a class="btn ghost" href="#log" style="text-decoration:none;display:inline-flex;align-items:center">บันทึกผล / ให้ Claude วิเคราะห์</a>'+(['long','mp','race'].includes(p.type)?'<a class="btn ghost" href="#tools" style="text-decoration:none;display:inline-flex;align-items:center">ตัวจับเวลาเจล</a>':'')+'</div>';
-    if(p.note)h+='<p class="small mute" style="margin-top:12px">โน้ต: '+esc(p.note)+'</p>';
-  }else h+='<h2 class="today-title">ไม่มีแผนสำหรับวันนี้</h2><p class="mute">'+(S.plan.length?'นอกช่วงแผนซ้อม':'ยังไม่มีข้อมูลแผน')+'</p>';
+    h+=(num(p.km)?'<div class="hk"><div class="knum num">'+esc(p.km)+'<small>กม.</small></div></div>':'')+'<h2 class="today-title">'+esc(p.title)+'</h2><p style="margin:0;color:#cfd7b8">'+esc(p.detail)+'</p>';
+    if(p.pace||p.hr)h+='<div class="kv">'+(p.pace?'<div><span>เพซเป้า</span><b>'+esc(p.pace)+'</b></div>':'')+(p.hr?'<div><span>ชีพจร</span><b>'+esc(p.hr)+'</b></div>':'')+'</div>';
+    h+='<div class="row" style="margin-top:16px"><button class="btn '+(p.done?'done':'')+'" data-done="'+esc(p.date)+'">'+ic('check')+(p.done?'ซ้อมแล้ว':'ทำเครื่องหมายว่าซ้อมแล้ว')+'</button><a class="btn ghost" href="#log">'+ic('spark')+'บันทึกผล / ให้ Claude วิเคราะห์</a>'+(['long','mp','race'].includes(p.type)?'<a class="btn ghost" href="#tools">'+ic('gel')+'ตัวจับเวลาเจล</a>':'')+'</div>';
+    if(p.note)h+='<p class="small mute" style="margin:12px 0 0">โน้ต: '+esc(p.note)+'</p>';
+  }else h+='<h2 class="today-title">ไม่มีแผนสำหรับวันนี้</h2><p class="mute" style="margin:0">'+(S.plan.length?'นอกช่วงแผนซ้อม':'ยังไม่มีข้อมูลแผน')+'</p>';
   h+='</section>';
   h+=vReady(t);
-  h+='<section class="card"><div class="week-h"><h3>'+esc(phaseOf(t))+'</h3><span class="num">วิ่งแล้ว '+done+' · แผน '+planned+' กม.</span></div><div class="bar"><i style="width:'+(planned?Math.min(100,done/planned*100):0)+'%"></i></div><p class="small mute" style="margin:8px 0 0">ระยะที่บันทึกแล้วเทียบกับแผนของสัปดาห์ (จันทร์–อาทิตย์)</p></section>';
-  h+='<section class="card"><h3 style="margin-bottom:8px">ข้อความจากโค้ชและผู้ตรวจสอบ</h3>';
-  h+=notes.length?notes.map(n=>'<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row small mute"><span>'+esc(thd(n.date||t))+'</span><span>· '+esc(n.title||'')+'</span></div><div class="note">'+esc(n.body)+'</div></div>').join(''):'<div class="empty">ยังไม่มีข้อความ ผู้ช่วยจะเขียนสรุปรายสัปดาห์ไว้ที่นี่ทุกวันอาทิตย์</div>';
+  h+='<section class="card">'+hd('plan',esc(phaseOf(t)))+'<div class="wbig"><b class="num">'+done+'</b><span>/ '+planned+' กม. ที่วางแผนไว้</span></div><div class="bar"><i style="width:'+(planned?Math.min(100,done/planned*100):0)+'%"></i></div>'+weekStrip(m,t)+'<p class="small mute" style="margin:10px 0 0">ระยะที่บันทึกแล้วเทียบกับแผนของสัปดาห์ (จันทร์–อาทิตย์)</p></section>';
+  h+=zonesCard(p);
+  h+='<section class="card">'+hd('msg','ข้อความจากโค้ชและผู้ตรวจสอบ');
+  h+=notes.length?notes.map(n=>'<div class="li" style="display:block"><div class="row small mute" style="gap:6px"><b style="color:var(--ink)">'+esc(thd(n.date||t))+'</b><span>· '+esc(n.title||'')+'</span></div><div class="note">'+esc(n.body)+'</div></div>').join(''):'<div class="empty">ยังไม่มีข้อความ ผู้ช่วยจะเขียนสรุปรายสัปดาห์ไว้ที่นี่ทุกวันอาทิตย์</div>';
   h+='</section>';
-  h+='<section class="card"><h3 style="margin-bottom:6px">วันถัดไป</h3>'+(next.length?next.map(x=>'<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span class="num" style="width:96px">'+esc(thd(x.date))+'</span><span class="chip t-'+esc(x.type)+'">'+esc(TYPES[x.type]||x.type)+'</span><span>'+esc(x.title)+'</span></div>').join(''):'<div class="empty">ไม่มี</div>')+'</section>';
+  h+='<section class="card">'+hd('chev','วันถัดไป')+(next.length?next.map(x=>'<div class="li t-'+esc(x.type)+'"><span class="tico">'+tic(x.type)+'</span><div class="grow"><b>'+esc(x.title)+'</b><div class="small mute">'+esc(thd(x.date))+' · '+esc(TYPES[x.type]||x.type)+'</div></div>'+(num(x.km)?'<b class="num" style="font-size:20px">'+esc(x.km)+'<small class="mute" style="font-size:12px"> กม.</small></b>':'')+'</div>').join(''):'<div class="empty">ไม่มี</div>')+'</section>';
   return h+'</div>';
 }
 
@@ -306,11 +566,12 @@ function vPlan(){
   if(!S.plan.length)return '<div class="empty">ยังไม่มีแผนซ้อม</div>';
   const t=today(), weeks={};
   [...S.plan].sort((a,b)=>a.date<b.date?-1:1).forEach(p=>{(weeks[monday(p.date)]??=[]).push(p)});
-  let h='<h2>แผนซ้อมถึงวันแข่ง</h2><p class="mute" style="margin-top:0">แตะชื่อการซ้อมเพื่อดูรายละเอียด แตะ ✓ เมื่อซ้อมเสร็จ</p>';
+  let h='<section class="card" style="margin-bottom:22px">'+hd('plan','แผนซ้อมถึงวันแข่ง',null,'h2')+'<p class="small mute lead">ระยะตามแผนแต่ละสัปดาห์ ส่วนทึบในแท่ง = วิ่งแล้ว · จุด 7 จุด = จันทร์–อาทิตย์ (ทึบ = ซ้อมแล้ว)</p>'+timeline(t)+'</section>';
+  h+='<p class="mute small" style="margin:0 0 12px">แตะชื่อการซ้อมเพื่อดูรายละเอียด แตะวงกลมเมื่อซ้อมเสร็จ</p>';
   for(const [m,days] of Object.entries(weeks)){
     const e=addDays(m,6), pk=sumKm(days), dk=sumKm(runsIn(m,e));
-    h+='<section class="week"><div class="week-h"><h3>'+esc(phaseOf(days[0].date))+'</h3><span class="small mute">แผน '+pk+' กม. · วิ่งจริง '+dk+' กม.</span></div><div>';
-    h+=days.map(p=>'<div class="day'+(p.date===t?' is-today':'')+'"><div class="d">'+esc(DOW[parse(p.date).getDay()])+'<small>'+esc(parse(p.date).getDate()+' '+MON[parse(p.date).getMonth()])+'</small></div><details><summary><span class="chip t-'+esc(p.type)+'">'+esc(TYPES[p.type]||p.type)+'</span> '+esc(p.title)+(num(p.km)?' <span class="mute small">· '+esc(p.km)+' กม.</span>':'')+'</summary><p>'+esc(p.detail)+'</p>'+(p.note?'<p>โน้ต: '+esc(p.note)+'</p>':'')+'</details><button class="tick" aria-label="ซ้อมแล้ว '+esc(p.title)+'" aria-pressed="'+(!!p.done)+'" data-done="'+esc(p.date)+'">✓</button></div>').join('');
+    h+='<section class="week"><div class="week-h"><h3>'+esc(phaseOf(days[0].date))+'</h3><span class="small mute">แผน '+pk+' กม. · วิ่งจริง '+dk+' กม.</span></div><div class="days">';
+    h+=days.map(p=>'<div class="day t-'+esc(p.type)+(p.date===t?' is-today':'')+(p.type==='rest'?' rest':'')+'"><div class="d">'+esc(DOW[parse(p.date).getDay()])+'<small>'+esc(dm(p.date))+'</small></div><span class="tico">'+tic(p.type)+'</span><details><summary>'+esc(p.title)+'<small>'+esc(TYPES[p.type]===p.title?'':TYPES[p.type]||p.type)+(num(p.km)?' · '+esc(p.km)+' กม.':'')+(p.pace?' · '+esc(p.pace):'')+'</small></summary><p>'+esc(p.detail)+'</p>'+(p.note?'<p>โน้ต: '+esc(p.note)+'</p>':'')+'</details><button class="tick" aria-label="ซ้อมแล้ว '+esc(p.title)+'" aria-pressed="'+(!!p.done)+'" data-done="'+esc(p.date)+'">'+ic('check')+'</button></div>').join('');
     h+='</div></section>';
   }
   return h;
@@ -318,24 +579,22 @@ function vPlan(){
 
 function logHist(){
   const runs=[...S.runs].sort((a,b)=>a.date<b.date?1:-1);
-  const wk={};S.runs.forEach(r=>{const m=monday(r.date);wk[m]=(wk[m]||0)+num(r.km)});
-  const wks=Object.keys(wk).sort().slice(-8), mx=Math.max(1,...wks.map(k=>wk[k]));
-  let h='<section class="card"><h3 style="margin-bottom:8px">ระยะรายสัปดาห์</h3>'+(wks.length?wks.map(k=>'<div class="wkbar"><span>'+esc(thd(k).replace(/^\S+ /,''))+'</span><div class="bar"><i style="width:'+(wk[k]/mx*100)+'%"></i></div><span class="num">'+(Math.round(wk[k]*10)/10)+' กม.</span></div>').join(''):'<div class="empty">ยังไม่มีบันทึก</div>')+'</section>';
-  h+='<section class="card" style="margin-top:16px"><h3>ประวัติ</h3>'+(runs.length?runs.map(r=>'<div class="run"><div class="row"><b class="num">'+esc(thd(r.date))+'</b><span class="chip t-'+esc(r.type)+'">'+esc(TYPES[r.type]||r.type||'วิ่ง')+'</span><span class="num">'+esc(r.km)+' กม.</span></div><div class="small mute">'+[r.time&&'เวลา '+r.time,r.pace&&'เพซ '+r.pace,r.hr&&'HR '+r.hr,r.cad&&'Cadence '+r.cad,r.power&&r.power+' W'].filter(Boolean).map(esc).join(' · ')+'</div>'+(r.note?'<div class="small">'+esc(r.note)+'</div>':'')+(r.analysis?'<details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--acc)">คำวิเคราะห์</summary><div class="note">'+esc(r.analysis)+'</div></details>':'')+'</div>').join(''):'<div class="empty">ยังไม่มีบันทึก</div>')+'</section>';
+  let h='<section class="card">'+hd('bolt','ระยะรายสัปดาห์','กม.')+'<p class="small mute lead">แท่งทึบ = วิ่งจริง · แท่งเส้นประ = แผน · พื้นเขียว = สัปดาห์นี้</p>'+volChart()+'</section>';
+  h+='<section class="card" style="margin-top:14px">'+hd('log','ประวัติ',runs.length?runs.length+' ครั้ง':'')+(runs.length?runs.map(r=>'<div class="run t-'+esc(r.type)+'"><span class="tico">'+tic(r.type)+'</span><div><div class="row" style="gap:6px"><b>'+esc(thd(r.date))+'</b><span class="small mute">· '+esc(TYPES[r.type]||r.type||'วิ่ง')+'</span></div><div class="small mute">'+[r.time&&'เวลา '+r.time,r.pace&&'เพซ '+r.pace,r.hr&&'HR '+r.hr,r.cad&&'Cadence '+r.cad,r.power&&r.power+' W'].filter(Boolean).map(esc).join(' · ')+'</div>'+(r.note?'<div class="small">'+esc(r.note)+'</div>':'')+'</div><div class="km num">'+esc(r.km)+'<small>กม.</small></div>'+(r.analysis?'<details><summary class="small" style="cursor:pointer;color:var(--acc);font-weight:600">'+ic('spark')+' คำวิเคราะห์</summary><div class="note">'+esc(r.analysis)+'</div></details>':'')+'</div>').join(''):'<div class="empty">ยังไม่มีบันทึก</div>')+'</section>';
   return h;
 }
 function vLog(){
   const t=today();
-  let h='<div class="stack-v"><section class="card"><h2>บันทึกผลการวิ่ง</h2>';
-  h+='<p class="mute small" style="margin-top:0">แนบภาพหน้าจอผลวิ่งจาก Apple Watch แล้วกด "ให้ Claude อ่านและวิเคราะห์" ระบบจะกรอกตัวเลขและเขียนคำวิเคราะห์ให้ หรือกรอกเองก็ได้</p>';
+  let h='<div class="stack-v"><section class="card">'+hd('log','บันทึกผลการวิ่ง',null,'h2');
+  h+='<p class="mute small lead">แนบภาพหน้าจอผลวิ่งจาก Apple Watch แล้วกด "ให้ Claude อ่านและวิเคราะห์" ระบบจะกรอกตัวเลขและเขียนคำวิเคราะห์ให้ หรือกรอกเองก็ได้</p>';
   h+='<form id="runf" class="stack-v"><div><label for="rimg">ภาพหน้าจอ (ไม่บังคับ สูงสุด 6 ภาพ)</label><input id="rimg" type="file" accept="image/*" multiple></div>';
   h+='<div class="grid2"><div><label for="rdate">วันที่</label><input id="rdate" type="date" value="'+t+'"></div><div><label for="rtype">ประเภท</label><select id="rtype">'+Object.entries(TYPES).filter(([k])=>k!=='rest').map(([k,v])=>'<option value="'+k+'"'+(k===((planFor(t)||{}).type==='rest'?'easy':(planFor(t)||{}).type||'easy')?' selected':'')+'>'+v+'</option>').join('')+'</select></div>';
-  h+='<div><label for="rkm">ระยะ (กม.)</label><input id="rkm" inputmode="decimal"></div><div><label for="rtime">เวลา (ชม:นาที:วิ)</label><input id="rtime" placeholder="0:52:46"></div>';
-  h+='<div><label for="rpace">เพซเฉลี่ย</label><input id="rpace" placeholder="7\'12&quot;"></div><div><label for="rhr">ชีพจรเฉลี่ย</label><input id="rhr" inputmode="numeric"></div>';
-  h+='<div><label for="rcad">Cadence</label><input id="rcad" inputmode="numeric"></div><div><label for="rpow">Power (W)</label><input id="rpow" inputmode="numeric"></div></div>';
+  h+='<div><label for="rkm">ระยะ (กม.)</label><input id="rkm" inputmode="decimal"></div><div><label for="rtime">'+ic('clock')+'เวลา (ชม:นาที:วิ)</label><input id="rtime" placeholder="0:52:46"></div>';
+  h+='<div><label for="rpace">'+ic('mp')+'เพซเฉลี่ย</label><input id="rpace" placeholder="7\'12&quot;"></div><div><label for="rhr">'+ic('heart')+'ชีพจรเฉลี่ย</label><input id="rhr" inputmode="numeric"></div>';
+  h+='<div><label for="rcad">Cadence</label><input id="rcad" inputmode="numeric"></div><div><label for="rpow">'+ic('interval')+'Power (W)</label><input id="rpow" inputmode="numeric"></div></div>';
   h+='<div><label for="rnote">ความรู้สึก / หมายเหตุ</label><textarea id="rnote" rows="2"></textarea></div>';
-  h+='<div><label for="ranal">คำวิเคราะห์</label><textarea id="ranal" rows="6" placeholder="กด ให้ Claude อ่านและวิเคราะห์ หรือเว้นว่างไว้"></textarea></div>';
-  h+='<div class="row"><button type="button" class="btn ghost" id="ask"'+(sample?'':' hidden')+'>ให้ Claude อ่านและวิเคราะห์</button><button class="btn" type="submit">บันทึก</button></div><div class="status" id="rstat"></div></form></section>';
+  h+='<div><label for="ranal">'+ic('spark')+'คำวิเคราะห์</label><textarea id="ranal" rows="6" placeholder="กด ให้ Claude อ่านและวิเคราะห์ หรือเว้นว่างไว้"></textarea></div>';
+  h+='<div class="row"><button type="button" class="btn ghost" id="ask"'+(sample?'':' hidden')+'>'+ic('spark')+'ให้ Claude อ่านและวิเคราะห์</button><button class="btn" type="submit">'+ic('check')+'บันทึก</button></div><div class="status" id="rstat"></div></form></section>';
   h+='<div id="loghist">'+logHist()+'</div></div>';
   return h;
 }
@@ -344,30 +603,34 @@ function paceStr(sec){sec=Math.round(sec);return Math.floor(sec/60)+"'"+pad(sec%
 function hms(sec){sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=Math.round(sec%60);return h+':'+pad(m)+':'+pad(s)}
 function vRace(){
   const r=S.race;
-  let h='<div class="stack-v"><section class="card"><h2>แผนวันแข่ง</h2><p class="mute" style="margin-top:0">บุรีรัมย์มาราธอน · เสาร์ 23 ม.ค. 2027 · ปล่อยตัว 18:30 · เป้า '+esc(r?.target||'4:15–4:25')+'</p>';
-  if(r?.segments)h+='<table class="stack"><thead><tr><th>ช่วง (กม.)</th><th>เพซ</th><th>ชีพจร</th><th>หมายเหตุ</th></tr></thead><tbody>'+r.segments.map(s=>'<tr><td>'+esc(s.from)+'–'+esc(s.to)+'</td><td>'+esc(s.pace)+'</td><td>'+esc(s.hr)+'</td><td>'+esc(s.note)+'</td></tr>').join('')+'</tbody></table>';
+  let h='<div class="stack-v"><section class="card">'+hd('flag','แผนวันแข่ง',null,'h2')+'<p class="mute lead">บุรีรัมย์มาราธอน · เสาร์ 23 ม.ค. 2027 · ปล่อยตัว 18:30 · เป้า '+esc(r?.target||'4:15–4:25')+'</p>';
+  if(r?.segments){
+    h+='<div class="scroll" style="margin:6px -4px 0;padding:0 4px"><svg id="course" role="img" aria-label="แผนภาพเส้นทาง 0–42.195 กม. ช่วงเพซ เพดานชีพจร จุดกินเจล และครึ่งทาง"></svg></div><p class="small mute" id="coursecap" style="margin:4px 0 14px"></p>';
+    h+='<table class="stack"><thead><tr><th>ช่วง (กม.)</th><th>เพซ</th><th>ชีพจร</th><th>หมายเหตุ</th></tr></thead><tbody>'+r.segments.map((s,i)=>'<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;background:'+SEGC[i%4][0]+'"></i>'+esc(s.from)+'–'+esc(s.to)+'</td><td><b>'+esc(s.pace)+'</b></td><td>'+esc(s.hr)+'</td><td>'+esc(s.note)+'</td></tr>').join('')+'</tbody></table>';
+  }
   h+='</section>';
-  h+='<section class="card"><h3>คำนวณเวลาผ่านแต่ละจุด</h3><form id="pacef" class="row" style="margin-top:8px"><div style="flex:1 1 160px"><label for="tgt">เวลาเป้าหมาย</label><input id="tgt" value="4:18:00"></div></form><div class="scroll" id="splits" style="margin-top:12px"></div><p class="small" style="margin:12px 0 0"><a href="#tools" style="color:var(--acc);font-weight:600">ปรับเพซตามอากาศคืนแข่ง และทำ Pace band ภาพล็อกสกรีน →</a></p></section>';
-  if(r?.fuel)h+='<section class="card"><h3 style="margin-bottom:8px">เจลและน้ำ</h3>'+r.fuel.map(f=>'<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><b style="width:150px">'+esc(f.at)+'</b><span>'+esc(f.what)+'</span></div>').join('')+'<p class="small" style="margin-bottom:0">'+esc(r.water)+'</p></section>';
-  if(r?.before)h+='<section class="card"><h3 style="margin-bottom:8px">ก่อนแข่ง</h3><ul style="margin:0;padding-inline-start:20px">'+r.before.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul></section>';
-  if(r?.gear)h+='<section class="card"><h3 style="margin-bottom:6px">เช็คลิสต์ของที่ต้องเตรียม</h3>'+r.gear.map((g,i)=>'<label class="check"><input type="checkbox" data-gear="'+i+'"'+(S.gear[i]?' checked':'')+'> '+esc(g)+'</label>').join('')+'</section>';
+  h+='<section class="card">'+hd('clock','คำนวณเวลาผ่านแต่ละจุด')+'<form id="pacef" class="row"><div style="flex:1 1 160px"><label for="tgt">เวลาเป้าหมาย</label><input id="tgt" value="4:18:00"></div></form><div class="scroll" id="splits" style="margin-top:12px"></div><p class="small" style="margin:12px 0 0"><a href="#tools" style="color:var(--acc);font-weight:600">ปรับเพซตามอากาศคืนแข่ง และทำ Pace band ภาพล็อกสกรีน →</a></p></section>';
+  if(r?.fuel)h+='<section class="card">'+hd('gel','เจลและน้ำ',r.fuel.length+' ซอง')+r.fuel.map(f=>'<div class="li"><span class="ci" style="width:32px;height:32px">'+ic(/ก่อน/.test(f.at||'')?'clock':'gel')+'</span><b style="width:118px;flex:none">'+esc(f.at)+'</b><span class="grow">'+esc(f.what)+'</span></div>').join('')+'<div class="li" style="align-items:flex-start"><span class="ci" style="width:32px;height:32px">'+ic('drop')+'</span><p class="small grow" style="margin:0">'+esc(r.water)+'</p></div></section>';
+  if(r?.before)h+='<section class="card">'+hd('clock','ก่อนแข่ง')+'<ul style="margin:0;padding-inline-start:20px">'+r.before.map(b=>'<li style="margin:4px 0">'+esc(b)+'</li>').join('')+'</ul></section>';
+  if(r?.gear)h+='<section class="card">'+hd('shoe','เช็คลิสต์ของที่ต้องเตรียม',r.gear.filter((g,i)=>S.gear[i]).length+'/'+r.gear.length)+r.gear.map((g,i)=>'<label class="check"><input type="checkbox" data-gear="'+i+'"'+(S.gear[i]?' checked':'')+'><span>'+esc(g)+'</span></label>').join('')+'</section>';
   if(!r)h+='<div class="empty">ยังไม่มีข้อมูลแผนวันแข่ง</div>';
   return h+'</div>';
 }
 function drawSplits(){
   const el=$('splits'), v=$('tgt')?.value; if(!el)return;
+  drawCourse();
   const p=(v||'').split(':').map(Number); if(p.some(isNaN)||p.length<2){el.textContent='ใส่เวลาแบบ ชม:นาที:วิ เช่น 4:12:00';return}
   const tot=p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*3600+p[1]*60, per=tot/42.195;
   const pts=[5,10,15,20,21.0975,25,30,35,40,42.195];
-  el.innerHTML='<p class="num" style="font-size:22px;margin:0 0 8px">เพซเฉลี่ย '+paceStr(per)+' /กม.</p><table><thead><tr><th class="name">จุด</th><th>เวลาผ่าน</th><th>ถึงจุด (ปล่อย 18:30)</th></tr></thead><tbody>'+pts.map(k=>{const s=per*k,c=new Date(RACE.getTime()+s*1000);return '<tr><td class="name">'+(k===21.0975?'ครึ่งทาง':k===42.195?'เส้นชัย':'กม. '+k)+'</td><td class="num">'+hms(s)+'</td><td>'+pad(c.getHours())+':'+pad(c.getMinutes())+'</td></tr>'}).join('')+'</tbody></table>';
+  el.innerHTML='<div class="wbig"><b class="num">'+paceStr(per)+'</b><span>/กม. เพซเฉลี่ย</span></div><table><thead><tr><th class="name">จุด</th><th>เวลาผ่าน</th><th>ถึงจุด (ปล่อย 18:30)</th></tr></thead><tbody>'+pts.map(k=>{const s=per*k,c=new Date(RACE.getTime()+s*1000),key=k===21.0975||k===42.195;return '<tr'+(key?' style="font-weight:700"':'')+'><td class="name">'+(k===21.0975?'ครึ่งทาง':k===42.195?'เส้นชัย':'กม. '+k)+'</td><td class="num">'+hms(s)+'</td><td>'+pad(c.getHours())+':'+pad(c.getMinutes())+'</td></tr>'}).join('')+'</tbody></table>';
 }
 
 function vVo2(){
   const pts=[...S.vo2].sort((a,b)=>a.date<b.date?-1:1), last=pts[pts.length-1];
-  let h='<div class="stack-v"><section class="card"><div class="week-h"><h2>VO2 Max</h2><span class="mute small">เป้าระดับ "สูง" สำหรับอายุ 35 ≈ 52</span></div>';
+  let h='<div class="stack-v"><section class="card">'+hd('vo2','VO2 Max','เป้าระดับ "สูง" อายุ 35 ≈ 52','h2');
   h+='<div class="kv"><div><span>ล่าสุด</span><b>'+(last?esc(last.value):'–')+'</b></div><div><span>เริ่มต้น</span><b>'+(pts[0]?esc(pts[0].value):'–')+'</b></div><div><span>ห่างจากเป้า</span><b>'+(last?(Math.round((52-last.value)*10)/10):'–')+'</b></div></div>';
   h+='<svg id="vo2svg" role="img" aria-label="กราฟ VO2 Max"></svg></section>';
-  h+='<section class="card"><h3>เพิ่มค่า VO2 Max</h3><form id="vof" class="grid2" style="margin-top:10px;align-items:end"><div><label for="vdate">วันที่</label><input id="vdate" type="date" value="'+today()+'"></div><div><label for="vval">ค่า</label><input id="vval" inputmode="decimal" placeholder="48.6"></div><div><button class="btn" type="submit" style="width:100%">เพิ่ม</button></div></form><p class="small mute">ค่าจาก Apple Watch อัปเดตจากการวิ่งกลางแจ้งที่บันทึกด้วยแอป Workout</p></section></div>';
+  h+='<section class="card">'+hd('interval','เพิ่มค่า VO2 Max')+'<form id="vof" class="grid2" style="align-items:end"><div><label for="vdate">วันที่</label><input id="vdate" type="date" value="'+today()+'"></div><div><label for="vval">ค่า</label><input id="vval" inputmode="decimal" placeholder="48.6"></div><div><button class="btn" type="submit" style="width:100%">'+ic('check')+'เพิ่ม</button></div></form><p class="small mute">ค่าจาก Apple Watch อัปเดตจากการวิ่งกลางแจ้งที่บันทึกด้วยแอป Workout</p></section></div>';
   return h;
 }
 function drawVo2(){
@@ -378,11 +641,12 @@ function drawVo2(){
   const t0=parse(pts[0].date).getTime(), t1=Math.max(parse(pts[pts.length-1].date).getTime(),t0+864e5);
   const vals=pts.map(p=>num(p.value)), lo=Math.floor(Math.min(...vals,44)-1), hi=Math.ceil(Math.max(...vals,52)+1);
   const x=s=>L+(parse(s).getTime()-t0)/(t1-t0)*(W-L-R), y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
-  let g='';
+  let g='<defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:0"/></linearGradient></defs>';
   for(let v=lo;v<=hi;v+=2)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+v+'</text>';
   g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(52)+'" y2="'+y(52)+'" stroke="#e0512f" stroke-dasharray="6 5" stroke-width="2"/><text x="'+(W-R)+'" y="'+(y(52)-6)+'" text-anchor="end" font-size="12" fill="#e0512f">เป้า 52</text>';
-  g+='<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="'+pts.map(p=>x(p.date)+','+y(num(p.value))).join(' ')+'"/>';
-  g+=pts.map((p,i)=>'<circle cx="'+x(p.date)+'" cy="'+y(num(p.value))+'" r="5" fill="var(--acc)"/>'+((i===0||i===pts.length-1||pts.length<7)?'<text x="'+x(p.date)+'" y="'+(y(num(p.value))-10)+'" text-anchor="middle" font-size="12" fill="currentColor">'+esc(p.value)+'</text>':'')).join('');
+  if(pts.length>1)g+='<polygon fill="url(#vg)" points="'+x(pts[0].date)+','+(H-B)+' '+pts.map(p=>x(p.date)+','+y(num(p.value))).join(' ')+' '+x(pts[pts.length-1].date)+','+(H-B)+'"/>';
+  g+='<polyline fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map(p=>x(p.date)+','+y(num(p.value))).join(' ')+'"/>';
+  g+=pts.map((p,i)=>'<circle cx="'+x(p.date)+'" cy="'+y(num(p.value))+'" r="5" fill="var(--card)" stroke="var(--acc)" stroke-width="3"/>'+((i===0||i===pts.length-1||pts.length<7)?'<text x="'+x(p.date)+'" y="'+(y(num(p.value))-11)+'" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">'+esc(p.value)+'</text>':'')).join('');
   g+='<text x="'+L+'" y="'+(H-10)+'" font-size="12" fill="var(--mute)">'+esc(thd(pts[0].date))+'</text><text x="'+(W-R)+'" y="'+(H-10)+'" text-anchor="end" font-size="12" fill="var(--mute)">'+esc(thd(pts[pts.length-1].date))+'</text>';
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=g;
 }
@@ -438,12 +702,12 @@ function rhrSpark(){
 function vReady(t){
   const c=S.checkins.find(x=>x.date===t)||{};
   const opt=(o,sel)=>Object.entries(o).map(([k,v])=>'<option value="'+k+'"'+(k===(sel||'none')?' selected':'')+'>'+esc(v)+'</option>').join('');
-  let h='<section class="card"><div class="week-h"><h3>วันนี้ไปวิ่งได้ไหม?</h3><span class="small mute">'+(c.date?'เช็คอินแล้ววันนี้':'เช็คอินตอนตื่น 30 วินาที')+'</span></div>';
-  h+='<form id="chkf"><div class="grid3"><div><label for="crhr">ชีพจรขณะพักตอนตื่น</label><input id="crhr" inputmode="numeric" placeholder="เช่น 55" value="'+esc(c.rhr??'')+'"></div>';
-  h+='<div><label for="csleep">นอนกี่ชั่วโมง</label><input id="csleep" inputmode="decimal" placeholder="เช่น 7" value="'+esc(c.sleep??'')+'"></div>';
-  h+='<div><label for="csore">ความล้าของขา</label><select id="csore"><option value="">เลือก</option>'+SORE.map((s,i)=>'<option value="'+(i+1)+'"'+(num(c.sore)===i+1?' selected':'')+'>'+s+'</option>').join('')+'</select></div>';
-  h+='<div><label for="csick">อาการป่วย</label><select id="csick">'+opt(SICK,c.sick)+'</select></div><div><label for="cpain">อาการเจ็บ</label><select id="cpain">'+opt(PAIN,c.pain)+'</select></div></div>';
-  h+='<div id="verdict" aria-live="polite"></div><div class="row" style="margin-top:12px"><button class="btn" type="submit">'+(c.date?'บันทึกค่าใหม่':'บันทึกเช็คอิน')+'</button><span class="status" id="cstat" role="status" style="margin:0"></span></div></form>';
+  let h='<section class="card">'+hd('today','วันนี้ไปวิ่งได้ไหม?',c.date?'เช็คอินแล้ววันนี้':'เช็คอินตอนตื่น 30 วินาที');
+  h+='<form id="chkf"><div class="grid3"><div><label for="crhr">'+ic('heart')+'ชีพจรขณะพักตอนตื่น</label><input id="crhr" inputmode="numeric" placeholder="เช่น 55" value="'+esc(c.rhr??'')+'"></div>';
+  h+='<div><label for="csleep">'+ic('sleep')+'นอนกี่ชั่วโมง</label><input id="csleep" inputmode="decimal" placeholder="เช่น 7" value="'+esc(c.sleep??'')+'"></div>';
+  h+='<div><label for="csore">'+ic('legs')+'ความล้าของขา</label><select id="csore"><option value="">เลือก</option>'+SORE.map((s,i)=>'<option value="'+(i+1)+'"'+(num(c.sore)===i+1?' selected':'')+'>'+s+'</option>').join('')+'</select></div>';
+  h+='<div><label for="csick">'+ic('sick')+'อาการป่วย</label><select id="csick">'+opt(SICK,c.sick)+'</select></div><div><label for="cpain">'+ic('pain')+'อาการเจ็บ</label><select id="cpain">'+opt(PAIN,c.pain)+'</select></div></div>';
+  h+='<div id="verdict" aria-live="polite"></div><div class="row" style="margin-top:12px"><button class="btn" type="submit">'+ic('check')+(c.date?'บันทึกค่าใหม่':'บันทึกเช็คอิน')+'</button><span class="status" id="cstat" role="status" style="margin:0"></span></div></form>';
   h+=rhrSpark()+'</section>';
   return h;
 }
@@ -477,10 +741,10 @@ function fuelHTML(){
   const st=fuelState(), log=(FT?.log||[]);
   let h='<div class="ftw"><div class="ringbox"><svg class="ring" viewBox="0 0 160 160" aria-hidden="true"><circle class="rbg" cx="80" cy="80" r="'+RR+'"/><circle id="ft-ring" class="rfg" cx="80" cy="80" r="'+RR+'" style="stroke-dasharray:'+RING+';stroke-dashoffset:'+(st?.run?RING:0)+'"/></svg><div class="ft-c"><span class="small mute">'+(st?.run?'เจลซองที่ '+(FT.n+1)+' ใน':(st?'จบแล้ว':'เจลทุก '+fuelEvery()/60e3+' นาที'))+'</span><b class="num" id="ft-next">'+(st?.run?'':'–')+'</b></div></div>';
   h+='<div class="ftstat"><div><span class="small mute">เวลาวิ่ง</span><br><b id="ft-el">'+(st?hms(st.el):'0:00:00')+'</b></div><div><span class="small mute">กินแล้ว</span><br><b>'+(FT?.n||0)+' ซอง · '+((FT?.n||0)*GEL_G)+' g</b></div><div><span class="small mute">คาร์บต่อชั่วโมง</span><br><b id="ft-carb">–</b></div></div></div>';
-  if(!st)h+='<div class="row"><button class="btn xl" type="button" id="ft-start">เริ่มจับเวลา</button></div>';
-  else if(st.run)h+='<div class="row"><button class="btn xl" type="button" id="ft-gel">กินเจลแล้ว</button><button class="btn ghost" type="button" id="ft-stop">'+(Date.now()-stopArm<4000?'แตะอีกครั้งเพื่อหยุด':'หยุด')+'</button></div>';
-  else h+='<div class="row"><button class="btn" type="button" id="ft-start">เริ่มใหม่</button><button class="btn ghost" type="button" id="ft-clear">ล้าง</button></div>';
-  if(log.length)h+='<div class="gl" aria-label="เวลาที่กินเจล">'+log.map((s,i)=>'<span>ซอง '+(i+1)+' · '+hms(s)+'</span>').join('')+'</div>';
+  if(!st)h+='<div class="row"><button class="btn xl" type="button" id="ft-start">'+ic('play')+'เริ่มจับเวลา</button></div>';
+  else if(st.run)h+='<div class="row"><button class="btn xl" type="button" id="ft-gel">'+ic('gel')+'กินเจลแล้ว</button><button class="btn ghost" type="button" id="ft-stop">'+ic('stop')+(Date.now()-stopArm<4000?'แตะอีกครั้งเพื่อหยุด':'หยุด')+'</button></div>';
+  else h+='<div class="row"><button class="btn" type="button" id="ft-start">'+ic('play')+'เริ่มใหม่</button><button class="btn ghost" type="button" id="ft-clear">ล้าง</button></div>';
+  if(log.length)h+='<div class="gl" aria-label="เวลาที่กินเจล">'+log.map((s,i)=>'<span>'+ic('gel')+'ซอง '+(i+1)+' · '+hms(s)+'</span>').join('')+'</div>';
   return h;
 }
 function fuelPaint(){const b=$('fuelbox');if(b){b.innerHTML=fuelHTML();fuelTick()}}
@@ -528,7 +792,7 @@ function drawHeat(){
   o.innerHTML='<div class="kv"><div><span>จุดน้ำค้าง</span><b>'+td.toFixed(1)+'°C</b></div><div><span>ช้าลง ครึ่งแรก / หลัง</span><b>'+p1.toFixed(1)+'% / '+p2.toFixed(1)+'%</b></div><div><span>เป้าที่ปรับแล้ว</span><b>'+hms(adj)+'</b></div><div><span>เพซเฉลี่ย</span><b>'+paceStr(adj/42.195)+'</b></div></div>'
    +'<div class="hmeter" role="img" aria-label="ผลของอากาศ ช้าลงราว '+pct.toFixed(1)+'%"><i style="inset-inline-start:'+pos.toFixed(1)+'%"></i></div><div class="hscale"><span>0% เย็นสบาย</span><span>5%</span><span>10%+ ร้อนจัด</span></div>'
    +'<p style="margin:12px 0 4px">'+esc(tip)+'</p><p class="small mute" style="margin:0">เพดานชีพจรจากแผน: '+esc(hrCaps())+'</p>'
-   +'<div class="row" style="margin-top:12px"><button class="btn" type="button" id="huse">ใช้ '+hms(adj)+' กับ Pace band</button></div>'
+   +'<div class="row" style="margin-top:12px"><button class="btn" type="button" id="huse">'+ic('flag')+'ใช้ '+hms(adj)+' กับ Pace band</button></div>'
    +'<p class="small mute" style="margin:10px 0 0">ค่าประมาณจากกฎ "อุณหภูมิ + จุดน้ำค้าง" (°F) ที่โค้ชนิยมใช้ คิดครึ่งแรกจากอากาศตอนปล่อยตัว ครึ่งหลังจากอากาศช่วงท้าย คนที่ซ้อมในกรุงเทพฯ จนชินร้อนอาจช้าลงน้อยกว่านี้ (เวลาเป้ามาจากฮาล์ฟที่วิ่งในอากาศร้อนอยู่แล้ว) ใช้ผลนี้เป็นเพดานบนของความช้า และให้ชีพจรเป็นตัวตัดสินเสมอ</p>';
 }
 
@@ -557,15 +821,15 @@ function bandText(){const d=bandData();if(!d)return '';return ['BURIRAM MARATHON
 
 function vTools(){
   let h='<div class="stack-v"><h2>เครื่องมือวันแข่ง</h2>';
-  h+='<section class="card" id="fuelc"><div class="week-h"><h3>ตัวจับเวลาเจล</h3><span class="small mute">Long Run และวันแข่ง</span></div><div id="fuelbox">'+fuelHTML()+'</div>';
+  h+='<section class="card" id="fuelc">'+hd('gel','ตัวจับเวลาเจล','Long Run และวันแข่ง')+'<div id="fuelbox">'+fuelHTML()+'</div>';
   h+='<div class="grid2" style="margin-top:14px"><div><label class="small mute" for="fevery">เจลทุก</label><select id="fevery" style="width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">'+[20,25,27,30,35].map(m=>'<option value="'+m+'"'+(num(TL.every)===m?' selected':'')+'>'+m+' นาที</option>').join('')+'</select></div></div>';
   h+='<p class="small mute" style="margin:10px 0 0">นับจากเสียงปล่อยตัว เมื่อถึงเวลาจะขึ้นแถบแดงเต็มจอ (และสั่นหรือมีเสียงในเครื่องที่รองรับ — iPhone ไม่สั่น และเงียบถ้าเปิดโหมดเงียบ) เตือนซ้ำทุก 3 นาทีสูงสุด 3 ครั้ง ปิดแท็บหรือจอดับก็ยังนับต่อ แต่จะเตือนได้เฉพาะตอนเปิดหน้านี้อยู่ แนะนำตั้ง Custom Workout เตือนใน Apple Watch ควบคู่ไปด้วย</p></section>';
-  h+='<section class="card"><div class="week-h"><h3>อากาศ → เพซ</h3><span class="small mute">ค่าประมาณ</span></div><p class="small mute" style="margin-top:0">งานกลางคืนอากาศเย็นลงเรื่อยๆ แต่จุดน้ำค้างแทบไม่เปลี่ยน ใส่อุณหภูมิตอนปล่อยตัวกับช่วงท้ายจากพยากรณ์อากาศ แล้วดูว่าควรช้าลงเท่าไร</p>';
-  h+='<div class="presets" role="group" aria-label="ตัวอย่างอากาศ"><button type="button" data-heat="24,50,20">ตัวอย่าง: เย็น</button><button type="button" data-heat="27,55,23">ตัวอย่าง: ปกติ</button><button type="button" data-heat="31,65,28">ตัวอย่าง: ร้อนชื้น</button></div>';
+  h+='<section class="card">'+hd('therm','อากาศ → เพซ','ค่าประมาณ')+'<p class="small mute" style="margin-top:0">งานกลางคืนอากาศเย็นลงเรื่อยๆ แต่จุดน้ำค้างแทบไม่เปลี่ยน ใส่อุณหภูมิตอนปล่อยตัวกับช่วงท้ายจากพยากรณ์อากาศ แล้วดูว่าควรช้าลงเท่าไร</p>';
+  h+='<div class="presets" role="group" aria-label="ตัวอย่างอากาศ"><button type="button" data-heat="24,50,20">'+ic('rest')+'ตัวอย่าง: เย็น</button><button type="button" data-heat="27,55,23">'+ic('therm')+'ตัวอย่าง: ปกติ</button><button type="button" data-heat="31,65,28">'+ic('today')+'ตัวอย่าง: ร้อนชื้น</button></div>';
   h+='<form id="heatf" class="grid2"><div><label for="htgt">เวลาเป้าหมาย</label><input id="htgt" value="'+esc(TL.htgt)+'"></div><div><label for="ht0">อุณหภูมิตอนปล่อยตัว °C</label><input id="ht0" inputmode="decimal" value="'+esc(TL.t0)+'"></div><div><label for="hrh">ความชื้นตอนปล่อยตัว %</label><input id="hrh" inputmode="numeric" value="'+esc(TL.rh)+'"></div><div><label for="ht1">อุณหภูมิช่วงท้าย (~22:30) °C</label><input id="ht1" inputmode="decimal" value="'+esc(TL.t1)+'"></div></form><div id="heatout" style="margin-top:6px"></div></section>';
-  h+='<section class="card" id="bandsec"><div class="week-h"><h3>Pace band ภาพล็อกสกรีน</h3></div><p class="small mute" style="margin-top:0">แคปหน้าจอการ์ดสีดำแล้วตั้งเป็นภาพล็อกสกรีน ยกมือถือดูเวลาผ่านแต่ละ 5 กม. ได้โดยไม่ต้องปลดล็อก</p>';
+  h+='<section class="card" id="bandsec">'+hd('flag','Pace band ภาพล็อกสกรีน')+'<p class="small mute" style="margin-top:0">แคปหน้าจอการ์ดสีดำแล้วตั้งเป็นภาพล็อกสกรีน ยกมือถือดูเวลาผ่านแต่ละ 5 กม. ได้โดยไม่ต้องปลดล็อก</p>';
   h+='<form id="bandf" class="grid2" style="align-items:end"><div><label for="bandt">เวลาเป้าหมาย</label><input id="bandt" value="'+esc(TL.bandt)+'"></div><label class="check"><input type="checkbox" id="bslow"'+(TL.slow?' checked':'')+'> 5 กม.แรกช้ากว่า 8 วิ/กม.</label></form>';
-  h+='<div id="bandout"></div><div class="row" style="margin-top:12px;justify-content:center"><button class="btn ghost" type="button" id="bcopy">คัดลอกเป็นข้อความ</button></div></section>';
+  h+='<div id="bandout"></div><div class="row" style="margin-top:12px;justify-content:center"><button class="btn ghost" type="button" id="bcopy">'+ic('copy')+'คัดลอกเป็นข้อความ</button></div></section>';
   return h+'</div>';
 }
 function onToolsInput(id){
@@ -588,7 +852,7 @@ document.addEventListener('click',async e=>{
   if(b.id==='bcopy'){const t=bandText();if(!t)return;try{await navigator.clipboard.writeText(t);toast('คัดลอกแล้ว')}catch(err){toast('คัดลอกไม่ได้ในหน้านี้ แคปหน้าจอแทนได้')}}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='chkf'){e.preventDefault();saveCheckin()}if(e.target.id==='heatf'||e.target.id==='bandf')e.preventDefault()});
-document.body.insertAdjacentHTML('beforeend','<a id="fuelpill" class="fpill" href="#tools" hidden><i aria-hidden="true"></i>เจลถัดไป <b>–</b></a>');
+document.body.insertAdjacentHTML('beforeend','<a id="fuelpill" class="fpill" href="#tools" hidden><i aria-hidden="true"></i>เจลถัดไป <b class="num">–</b></a>');
 keepAwake();
 
 /* ---------- router ---------- */
@@ -612,8 +876,8 @@ function route(force){
   $('view').innerHTML=html;
   for(const [id,v] of Object.entries(keep)){const e=$(id);if(e&&!(e.type==='file'))e.value=v}
   cur=name; rendered=S.loaded||name==='tools'; stale=false;
-  document.querySelector('nav a[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
-  if(name==='race')drawSplits();
+  const na=document.querySelector('nav a[aria-current]');if(na&&na.parentElement.scrollWidth>na.parentElement.clientWidth+2)na.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(name==='race'){drawSplits();const c=$('course');cro.disconnect();if(c)cro.observe(c)}
   if(name==='today')paintVerdict();
   if(name==='tools'){drawHeat();drawBand();fuelPaint()}
   fuelTick();
