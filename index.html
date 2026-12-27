@@ -399,8 +399,8 @@ body.fueling .toast{bottom:calc(var(--tab) + 76px)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
-<script src="supabase.js"></script>
-<script src="standalone.js"></script>
+<script src="supabase.js?v=41d8bb734a"></script>
+<script src="standalone.js?v=1ee2e7e030"></script>
 <script>
 {
 const RACE = new Date(2027,0,23,18,30);
