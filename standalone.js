@@ -207,19 +207,28 @@
   $('auth-forgot').addEventListener('submit', async e => {
     e.preventDefault(); if(busy) return;
     const v = $('auth-flogin').value.trim(); if(!v) return msg('ใส่ชื่อผู้ใช้หรืออีเมล');
+    const hhmm = t => new Date(t).toTimeString().slice(0,5) + ' น.';
+    const key = v.toLowerCase(); let sentAt = {};
+    try{ sentAt = JSON.parse(localStorage.getItem('rc-reset-at') || '{}') || {}; }catch(_){ sentAt = {}; }
+    if(typeof sentAt !== 'object') sentAt = {};
+    const last = +sentAt[key] || 0;
+    if(last && Date.now() - last < 2*60e3) return msg('เพิ่งส่งลิงก์ไปเมื่อ ' + hhmm(last) + ' รออีเมลสักครู่ (ดูในกล่องจดหมายขยะด้วย)');
     busy = true; msg('กำลังส่ง…');
     const j = await api({action:'reset', login: v});
     busy = false;
     if(j.error) return msg(errText(j));
-    msg('ถ้ามีบัญชีนี้ ลิงก์ตั้ง PIN ใหม่ถูกส่งไปที่อีเมลแล้ว เปิดลิงก์บนเครื่องนี้ (ดูในกล่องจดหมายขยะด้วย)', true);
+    if(j.sent === false) return msg('ระบบอีเมลส่งได้จำกัดต่อชั่วโมง ยังส่งลิงก์ใหม่ไม่ได้ ลองอีกครั้งหลัง ' + (j.retry_at ? hhmm(j.retry_at) : '1 ชั่วโมง') + ' ถ้ามีอีเมลฉบับก่อนหน้าที่ยังไม่ได้เปิด ใช้ฉบับนั้นได้');
+    try{ for(const k in sentAt) if(Date.now() - sentAt[k] > 60*60e3) delete sentAt[k]; sentAt[key] = Date.now(); localStorage.setItem('rc-reset-at', JSON.stringify(sentAt)); }catch(_){}
+    msg('ถ้ามีบัญชีนี้ ลิงก์ตั้ง PIN ถูกส่งไปที่อีเมลแล้ว (ดูในกล่องจดหมายขยะด้วย) ใช้อีเมลฉบับล่าสุด เปิดลิงก์ครั้งเดียว แล้วทำต่อให้จบ', true);
   });
 
   /* reset link opened: (first time only) choose a username, then PIN ×2 */
+  $('auth-claim-cancel') && $('auth-claim-cancel').addEventListener('click', () => resetAll());
   $('auth-claim').addEventListener('submit', e => {
     e.preventDefault();
     const u = cleanUser($('cl-user').value); if(!USER_RE.test(u)) return msg(ERR.bad_username);
     pending.username = u;
-    startPin('setup', 'ตั้ง PIN ใหม่ 6 หลัก', u + '@pacedee');
+    startPin('setup', 'ขั้นที่ 2/2 ตั้ง PIN 6 หลัก', u + '@pacedee');
   });
 
   /* PIN keypad */
@@ -229,7 +238,7 @@
     show('auth-pin', title, sub);
     $('auth-pin-forgot').hidden = !(mode === 'login' || mode === 'unlock');
     $('auth-pin-back').hidden = mode === 'unlock';
-    $('auth-pin-back').textContent = 'ย้อนกลับ';
+    $('auth-pin-back').textContent = pending && pending.kind === 'set' && !pending.change ? 'ยกเลิก' : 'ย้อนกลับ';
     $('auth-pin-out').hidden = mode !== 'unlock';
   }
   async function pinDone(){
@@ -251,7 +260,7 @@
       msg('กำลังบันทึก…');
       const j = pending.kind === 'register'
         ? await api({action:'register', email: pending.email, username: pending.username, pin})
-        : await api({action:'set_pin', access_token: pending.token, username: pending.username, pin});
+        : await api({action:'set_pin', access_token: await freshToken(), username: pending.username, pin});
       if(j.error){
         const back = pending.kind === 'register' ? 'auth-signup' : (j.error === 'bad_username' || j.error === 'username_taken') ? 'auth-claim' : null;
         if(back) show(back, back === 'auth-signup' ? 'สมัครใช้งาน' : 'ตั้งชื่อผู้ใช้', '');
@@ -282,7 +291,7 @@
     if(error || !data.session){ loginScreen(ERR.server); return; }
     session = data.session;
     await remember(session.user.id, pin, j.username);
-    pending = null; unlock();
+    recSet(null); pending = null; unlock();
   }
   function shake(){ const d = $('auth-dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
   function press(k){
@@ -297,11 +306,31 @@
   $('auth-pin-forgot').addEventListener('click', () => { $('auth-flogin').value = (LS.get() || {}).username || (pending && pending.login) || ''; show('auth-forgot', 'ลืม PIN', 'ส่งลิงก์ตั้ง PIN ใหม่ไปที่อีเมลของบัญชี'); });
   $('auth-pin-back').addEventListener('click', () => {
     if(pending && pending.change){ pending = null; hide(); setTimeout(() => $('acct-pin') && $('acct-pin').focus(), 50); return; }
+    if(pending && pending.kind === 'set'){ resetAll(); return; }   // recovery: cancel signs out and forgets the link
     pending && pending.kind === 'register' ? show('auth-signup', 'สมัครใช้งาน', '') : loginScreen();
   });
   $('auth-pin-out').addEventListener('click', () => resetAll());
 
+  const RK = 'rc-recover';
+  const recGet = () => { try{ const v = JSON.parse(localStorage.getItem(RK) || 'null'); if(v && v.exp > Date.now()) return v; if(v) localStorage.removeItem(RK); }catch(_){} return null; };
+  const recSet = v => { try{ v ? localStorage.setItem(RK, JSON.stringify(v)) : localStorage.removeItem(RK); }catch(_){} };
+  async function freshToken(){
+    try{ const {data} = await sb.auth.getSession(); if(data.session) return data.session.access_token; }catch(_){}
+    return pending && pending.token || '';
+  }
+  async function startRecovery(token, email){
+    const j = await api({action:'whoami', access_token: token});
+    if(j.error){ recSet(null); if(j.error === 'expired') try{ await sb.auth.signOut(); }catch(_){} loginScreen(errText(j)); return; }
+    LS.set(null);   // only now: the link really belongs to a signed-in account
+    pending = {kind:'set', token, username: j.username || ''};
+    const who = j.email ? 'บัญชี ' + j.email + ' ถ้าไม่ใช่อีเมลของคุณ กด "ยกเลิก"' : '';
+    if(j.username){ startPin('setup', 'ตั้ง PIN ใหม่ 6 หลัก', j.username + '@pacedee' + (who ? ' (' + who + ')' : '')); return; }
+    const guess = String(email || '').split('@')[0].toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 20);
+    if(!$('cl-user').value && /^[a-z0-9][a-z0-9._]{2,19}$/.test(guess)) $('cl-user').value = guess;
+    show('auth-claim', 'ขั้นที่ 1/2 ตั้งชื่อผู้ใช้', 'ยืนยันอีเมลแล้ว ข้อมูลเดิมของคุณยังอยู่ครบ เลือกชื่อสำหรับเข้าสู่ระบบ แล้วตั้ง PIN ในขั้นที่ 2' + (who ? ' ' + who : ''));
+  }
   async function resetAll(note){
+    recSet(null);
     LS.set(null); try{ await sb.auth.signOut(); }catch(e){}
     session = null;
     if(dbGiven){ location.reload(); return; }
@@ -355,15 +384,21 @@
 
   (async () => {
     if(recovery){
-      LS.set(null);
-      const j = await api({action:'whoami', access_token: recovery.access_token});
-      if(j.error){ loginScreen(errText(j)); return; }
-      pending = {kind:'set', token: recovery.access_token, username: j.username || ''};
-      if(j.username) startPin('setup', 'ตั้ง PIN ใหม่ 6 หลัก', j.username + '@pacedee');
-      else show('auth-claim', 'ตั้งชื่อผู้ใช้', 'ยืนยันอีเมลแล้ว เลือกชื่อผู้ใช้สำหรับเข้าสู่ระบบ');
+      let email = '', ok = false;
+      for(let i = 0; i < 2 && !ok; i++){
+        try{ const {data} = await sb.auth.setSession(recovery); if(data && data.session){ ok = true; email = data.session.user.email; recSet({exp: Date.now() + 55*60e3}); } }catch(_){}
+        if(!ok && i === 0) await new Promise(r => setTimeout(r, 500));
+      }
+      await startRecovery(recovery.access_token, email);
+      if(!ok && !$('auth-claim').hidden) msg('อย่าปิดหน้านี้จนกว่าจะตั้ง PIN เสร็จ');
       return;
     }
-    if(linkError){ loginScreen('ลิงก์หมดอายุหรือใช้ไปแล้ว ขอลิงก์ใหม่ได้ที่ "ลืม PIN"'); return; }
+    if(recGet()){
+      const {data} = await sb.auth.getSession();
+      if(data.session){ session = data.session; await startRecovery(data.session.access_token, data.session.user.email); return; }
+      recSet(null);
+    }
+    if(linkError){ loginScreen('ลิงก์นี้ถูกใช้ไปแล้วหรือหมดอายุ ถ้าเมื่อกี้ตั้งชื่อผู้ใช้หรือ PIN ไม่เสร็จ กด "ลืม PIN" ขอลิงก์ใหม่ แล้วเปิดในเบราว์เซอร์เดิม ใช้ได้เฉพาะลิงก์ในอีเมลฉบับล่าสุด'); return; }
     const {data} = await sb.auth.getSession();
     session = data.session;
     const st = LS.get();

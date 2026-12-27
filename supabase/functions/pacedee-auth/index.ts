@@ -10,6 +10,10 @@ const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SITE = "https://jackerthossapon2-art.github.io/buriram-run-coach/";
 const ORIGINS = ["https://jackerthossapon2-art.github.io"];
 const MAX_FAILS = 5, LOCK_MS = 15 * 60 * 1000;
+// best effort (per function instance): once the project's email quota is full, every reset request gets the same
+// "not sent" answer until it frees up, so the answer can't tell which accounts exist
+let quotaUntil = 0;
+const maskEmail = (e: string) => e.replace(/^(.)[^@]*(@.*)$/, "$1***$2");
 
 const admin = createClient(URL_, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
 const anon = () => createClient(URL_, ANON, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -108,10 +112,21 @@ Deno.serve(async req => {
         return reply(lock ? { error: "locked", until: lock } : { error: "bad_login", left: MAX_FAILS - fails }, lock ? 423 : 401);
       }
       case "reset": {
-        // always answers ok, so nobody can find out which usernames or emails exist
+        // unknown accounts get the same answer as a sent email; only a full project email quota is reported, to everyone
+        if (quotaUntil > Date.now()) return reply({ ok: true, sent: false, retry_at: new Date(quotaUntil).toISOString() });
         const u = await findUser(String(b.login ?? ""));
-        if (u?.email) await anon().auth.resetPasswordForEmail(u.email, { redirectTo: SITE });
-        return reply({ ok: true });
+        if (!u?.email) return reply({ ok: true, sent: true });
+        const { error: re } = await anon().auth.resetPasswordForEmail(u.email, { redirectTo: SITE });
+        if (re) {
+          const m = String(re.message || ""), code = String((re as any).code || "");
+          if (/after \d+ seconds?/i.test(m)) return reply({ ok: true, sent: true }); // per-user cooldown: an email was just sent
+          if (code === "over_email_send_rate_limit" || /rate limit/i.test(m)) {
+            quotaUntil = Date.now() + 60 * 60e3;
+            return reply({ ok: true, sent: false, retry_at: new Date(quotaUntil).toISOString() });
+          }
+          return reply({ error: "server" }, 500);
+        }
+        return reply({ ok: true, sent: true });
       }
       case "set_pin": {
         const token = String(b.access_token ?? ""), pin = String(b.pin ?? "");
@@ -139,7 +154,7 @@ Deno.serve(async req => {
       case "whoami": {
         const { data: who, error } = await admin.auth.getUser(String(b.access_token ?? ""));
         if (error || !who.user) return reply({ error: "expired" }, 401);
-        return reply({ ok: true, username: who.user.app_metadata?.pd_username || null });
+        return reply({ ok: true, username: who.user.app_metadata?.pd_username || null, email: maskEmail(who.user.email || "") });
       }
     }
     return reply({ error: "unknown_action" }, 400);
