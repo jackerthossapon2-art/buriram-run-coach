@@ -17,6 +17,11 @@
     return {docs: rows.map(r => {const id = r.path.split('/').slice(1).join('/'); const d = r.data || {}; return {id, exists:true, data:()=>d};})};
   }
   async function fetchCol(col){
+    if(col === 'feed'){   // shared daily news/tips table, written by the scheduled assistant
+      const {data, error} = await sb.from('run_feed').select('date,data').order('date', {ascending:false}).limit(14);
+      if(error) throw error;
+      return (data || []).map(r => ({path: 'feed/' + r.date, data: r.data}));
+    }
     const {data, error} = await sb.from('run_docs').select('path,data').eq('collection', col);
     if(error) throw error;
     return data || [];
@@ -72,6 +77,13 @@
       };
     }
   };
+  /* Apple Watch sync: personal key for the run_ingest endpoint (see the #log card) */
+  window.RC_WATCH = {
+    endpoint: URL_ + '/rest/v1/rpc/run_ingest',
+    apikey: KEY,
+    async status(){ const {data, error} = await sb.rpc('run_ingest_status'); if(error) throw error; return data || {connected:false}; },
+    async newKey(){ const {data, error} = await sb.rpc('run_new_ingest_key'); if(error) throw error; return data; }
+  };
   let resolveDb, dbGiven = false; const dbReady = new Promise(r => resolveDb = r);
   window.claude = { use: async name => name === 'db' ? dbReady : null };
 
@@ -87,9 +99,9 @@
   /* ---------- screens ---------- */
   const ov = $('auth');
   const screens = ['auth-phone','auth-otp','auth-pin'];
-  let pinMode = 'unlock', pinFirst = '', entry = '', phoneE164 = '', session = null, hiddenAt = 0, busy = false;
+  let pinMode = 'unlock', pinFirst = '', entry = '', phoneE164 = '', session = null, hiddenAt = 0, busy = false, justVerified = false;
   function show(id, title, sub){
-    ov.hidden = false; document.documentElement.classList.add('locked');
+    ov.hidden = false; document.documentElement.classList.add('locked'); setInert(true);
     screens.forEach(s => $(s).hidden = s !== id);
     $('auth-title').textContent = title; $('auth-sub').textContent = sub || '';
     msg('');
@@ -97,12 +109,15 @@
     if(f) setTimeout(() => f.focus(), 60);
   }
   function msg(t, ok){ const m = $('auth-msg'); m.textContent = t; m.classList.toggle('ok', !!ok); }
-  function hide(){ ov.hidden = true; document.documentElement.classList.remove('locked'); }
+  function hide(){ ov.hidden = true; document.documentElement.classList.remove('locked'); setInert(false); }
+  function setInert(on){ for(const el of document.body.children){ if(el.id !== 'auth' && el.tagName !== 'SCRIPT') el.inert = on; } }
   function cleanEmail(v){ const e = String(v).trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : ''; }
   function maskEmail(e){ if(!e) return ''; const [u,d] = e.split('@'); return (u.length <= 2 ? u[0] + '•' : u.slice(0,2) + '•••') + '@' + d; }
   function errText(e){
     const m = String(e && e.message || e);
-    if(/signups? not allowed|email.*(disabled|not enabled)/i.test(m)) return 'ระบบยังไม่เปิดให้เข้าสู่ระบบด้วยอีเมล';
+    if(/signups? not allowed|user not found|otp.*not allowed/i.test(m)) return 'อีเมลนี้ยังไม่มีบัญชีในแอป ใช้อีเมลที่ลงทะเบียนไว้';
+    if(/not.?authori[sz]ed|email_address_not_authorized/i.test(m)) return 'ระบบส่งอีเมลยังส่งถึงอีเมลนี้ไม่ได้ (ต้องตั้งค่า SMTP ใน Supabase)';
+    if(/email.*(disabled|not enabled)/i.test(m)) return 'ระบบยังไม่เปิดให้เข้าสู่ระบบด้วยอีเมล';
     if(/rate limit|too many|security purposes/i.test(m)) return 'ขอรหัสถี่เกินไป รอสักครู่แล้วลองใหม่';
     if(/expired|invalid.*(otp|token)|token.*(invalid|expired)/i.test(m)) return 'รหัส OTP ไม่ถูกต้องหรือหมดอายุ';
     return 'ไม่สำเร็จ: ' + m;
@@ -115,7 +130,7 @@
     if(!p){ msg('ใส่อีเมลให้ถูกต้อง'); return; }
     busy = true; msg('กำลังส่งรหัสไปที่อีเมล…');
     try{
-      const {error} = await sb.auth.signInWithOtp({email: p, options:{shouldCreateUser:true, emailRedirectTo: location.origin + location.pathname}});
+      const {error} = await sb.auth.signInWithOtp({email: p, options:{shouldCreateUser:false, emailRedirectTo: location.origin + location.pathname}});
       if(error) throw error;
       phoneE164 = p; $('auth-code').value = '';
       show('auth-otp', 'ใส่รหัส OTP', 'ส่งรหัส 6 หลักไปที่ ' + maskEmail(p) + ' แล้ว (ดูในกล่องจดหมายขยะด้วย)');
@@ -131,7 +146,7 @@
   }
   $('auth-resend').addEventListener('click', async () => {
     if(!phoneE164 || busy) return; busy = true; msg('กำลังส่งรหัสใหม่…');
-    try{ const {error} = await sb.auth.signInWithOtp({email: phoneE164, options:{shouldCreateUser:true, emailRedirectTo: location.origin + location.pathname}}); if(error) throw error; msg('ส่งรหัสใหม่แล้ว', true); startResend(); }
+    try{ const {error} = await sb.auth.signInWithOtp({email: phoneE164, options:{shouldCreateUser:false, emailRedirectTo: location.origin + location.pathname}}); if(error) throw error; msg('ส่งรหัสใหม่แล้ว', true); startResend(); }
     catch(err){ msg(errText(err)); } finally{ busy = false; }
   });
   $('auth-back').addEventListener('click', () => show('auth-phone', 'เข้าสู่ระบบ', 'ยืนยันตัวตนด้วยอีเมล'));
@@ -144,7 +159,7 @@
     try{
       const {data, error} = await sb.auth.verifyOtp({email: phoneE164, token, type:'email'});
       if(error) throw error;
-      session = data.session; LS.set(null);
+      session = data.session; LS.set(null); justVerified = true;
       startPin('setup');
     }catch(err){ msg(errText(err)); $('auth-code').select(); }
     finally{ busy = false; }
@@ -161,15 +176,16 @@
   async function pinDone(){
     const pin = entry; entry = ''; dots();
     if(pinMode === 'setup'){ pinFirst = pin; pinMode = 'confirm'; $('auth-title').textContent = 'ใส่ PIN อีกครั้ง'; msg(''); return; }
+    if(pinMode === 'confirm' && !justVerified){ await resetAll('ยืนยันตัวตนด้วยอีเมลก่อนตั้ง PIN'); return; }
     if(pinMode === 'confirm'){
       if(pin !== pinFirst){ pinMode = 'setup'; pinFirst = ''; $('auth-title').textContent = 'ตั้ง PIN 6 หลัก'; msg('PIN ไม่ตรงกัน ตั้งใหม่อีกครั้ง'); shake(); return; }
       if(/^(\d)\1{5}$/.test(pin) || '0123456789'.includes(pin) || '9876543210'.includes(pin)){ pinMode = 'setup'; pinFirst = ''; $('auth-title').textContent = 'ตั้ง PIN 6 หลัก'; msg('PIN เดาง่ายเกินไป เลือกเลขอื่น'); shake(); return; }
       const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
       LS.set({uid: session.user.id, salt, hash: await pinHash(pin, salt), fails: 0});
-      unlock(); return;
+      justVerified = false; unlock(); return;
     }
     const st = LS.get();
-    if(!st){ return startPin('setup'); }
+    if(!st){ await resetAll('ยืนยันตัวตนด้วยอีเมลอีกครั้ง'); return; }
     msg('กำลังตรวจสอบ…');
     const ok = (await pinHash(pin, st.salt)) === st.hash;
     if(ok){ st.fails = 0; LS.set(st); unlock(); return; }
@@ -215,7 +231,7 @@
     session = data.session;
     const st = LS.get();
     if(session && st && st.uid === session.user.id) startPin('unlock');
-    else if(session) startPin('setup');
+    else if(session) resetAll('ยืนยันตัวตนด้วยอีเมลเพื่อตั้ง PIN บนเครื่องนี้');
     else show('auth-phone', 'เข้าสู่ระบบ', 'ยืนยันตัวตนด้วยอีเมล');
   });
 })();

@@ -1,6 +1,6 @@
 {
-  "name": "โค้ชวิ่ง บุรีรัมย์",
-  "short_name": "โค้ชวิ่ง",
+  "name": "เพซดี · โค้ชวิ่งส่วนตัว",
+  "short_name": "เพซดี",
   "lang": "th",
   "start_url": "./",
   "scope": "./",
@@ -9,9 +9,29 @@
   "theme_color": "#141712",
   "background_color": "#cdf522",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-    {"src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml"}
-  ]
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "description": "โค้ชวิ่งส่วนตัว ใช้ได้ทุกวันและทุกงานวิ่ง"
 }
