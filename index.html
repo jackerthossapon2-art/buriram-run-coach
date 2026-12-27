@@ -58,6 +58,21 @@ html.locked body{overflow:hidden}
 #auth-pad .ghost{border:0;background:transparent;font-size:16px}
 #auth-msg{min-height:22px;margin-top:12px;font-size:14px;color:#ffc9b8}
 #auth-msg.ok{color:#cdf522}
+#auth .box{max-height:calc(100dvh - 40px);overflow:auto;text-align:left}
+#auth .brand{display:block;justify-content:center}
+#auth .brand,#auth h2,#auth .sub,#auth-dots,#auth-msg,#auth .note{text-align:center}
+#auth .fl{display:block;margin:12px 2px 6px;font-size:14px;font-weight:600;color:#dfe8c4}
+#auth .fl small{font-weight:400;color:#8f9a74;margin-left:4px}
+#auth input,#auth select{text-align:left;letter-spacing:0;font-size:17px}
+#auth select{width:100%;min-height:52px;padding:10px 12px;border-radius:14px;border:1px solid #3a4428;background:#1d2213;color:#eef3de;font:inherit;font-size:17px}
+#auth .dom{display:flex;align-items:center;border:1px solid #3a4428;border-radius:14px;background:#1d2213}
+#auth .dom:focus-within{outline:3px solid #cdf522;outline-offset:2px}
+#auth .dom input{border:0;background:transparent;min-width:0;flex:1}
+#auth .dom input:focus-visible{outline:0}
+#auth .dom span{padding:0 14px 0 2px;color:#cdf522;font-weight:600;white-space:nowrap}
+#auth .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#auth .row{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
+#auth-pin .row{margin-top:6px}
 #auth .note{margin:14px 0 0;font-size:12px;color:#8f9a74}
 #logout{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;padding:0}#logout svg{width:20px;height:20px}#logout[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){#auth-dots.shake{animation:none}}
@@ -67,17 +82,42 @@ html.locked body{overflow:hidden}
 <div id="auth" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="auth-title">
   <p class="brand">เพซดี · PACEDEE</p>
   <h2 id="auth-title">เข้าสู่ระบบ</h2>
-  <p class="sub" id="auth-sub">ยืนยันตัวตนด้วยอีเมล</p>
-  <form id="auth-phone" novalidate>
-    <label for="auth-tel" class="sr">อีเมล</label>
-    <input id="auth-tel" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="อีเมล" style="letter-spacing:0;font-size:18px">
-    <button class="go" type="submit">ขอรหัส OTP</button>
+  <p class="sub" id="auth-sub">ชื่อผู้ใช้ + PIN 6 หลัก</p>
+  <form id="auth-login" novalidate>
+    <label class="fl" for="auth-user">ชื่อผู้ใช้</label>
+    <div class="dom"><input id="auth-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ชื่อผู้ใช้ หรืออีเมล"><span>@pacedee</span></div>
+    <button class="go" type="submit">ถัดไป · ใส่ PIN</button>
+    <div class="row"><button class="link" type="button" data-go="signup">สมัครใช้งาน</button><button class="link" type="button" data-go="forgot">ลืม PIN</button></div>
   </form>
-  <form id="auth-otp" novalidate hidden>
-    <input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="รหัส OTP 6 หลัก">
-    <button class="go" type="submit">ยืนยัน</button>
-    <button class="link" id="auth-resend" type="button" disabled>ส่งรหัสใหม่</button>
-    <button class="link" id="auth-back" type="button">เปลี่ยนอีเมล</button>
+  <form id="auth-signup" novalidate hidden>
+    <label class="fl" for="su-email">อีเมล <small>ใช้รับลิงก์ตอนลืม PIN</small></label>
+    <input id="su-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+    <label class="fl" for="su-user">ชื่อผู้ใช้ <small>a–z 0–9 . _ ยาว 3–20</small></label>
+    <div class="dom"><input id="su-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="เช่น jackerth"><span>@pacedee</span></div>
+    <div class="two">
+      <div><label class="fl" for="su-year">ปีเกิด (ค.ศ.)</label><select id="su-year"><option value="">เลือก</option></select></div>
+      <div><label class="fl" for="su-sex">เพศ <small>ไม่บังคับ</small></label><select id="su-sex"><option value="">ไม่ระบุ</option><option value="m">ชาย</option><option value="f">หญิง</option></select></div>
+    </div>
+    <label class="fl" for="su-hr">HR สูงสุด <small>ไม่บังคับ · ไม่รู้ ระบบประมาณจากอายุ</small></label>
+    <input id="su-hr" type="number" inputmode="numeric" min="140" max="230" placeholder="เช่น 181">
+    <label class="fl">ผลวิ่งล่าสุด <small>ไม่บังคับ · ใช้ตั้งเพซซ้อม</small></label>
+    <div class="two">
+      <select id="su-km" aria-label="ระยะ"><option value="">ไม่มี</option><option value="5">5 กม.</option><option value="10">10 กม.</option><option value="21.1">ฮาล์ฟ 21.1</option><option value="42.2">ฟูล 42.2</option></select>
+      <input id="su-time" type="text" inputmode="numeric" placeholder="1:57:42" aria-label="เวลา ชม:นาที:วินาที">
+    </div>
+    <button class="go" type="submit">ถัดไป · ตั้ง PIN</button>
+    <div class="row"><button class="link" type="button" data-go="login">มีบัญชีแล้ว เข้าสู่ระบบ</button></div>
+  </form>
+  <form id="auth-forgot" novalidate hidden>
+    <label class="fl" for="auth-flogin">ชื่อผู้ใช้ หรืออีเมล</label>
+    <input id="auth-flogin" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="jackerth หรือ you@example.com">
+    <button class="go" type="submit">ส่งลิงก์ตั้ง PIN ใหม่</button>
+    <div class="row"><button class="link" type="button" data-go="login">กลับไปเข้าสู่ระบบ</button></div>
+  </form>
+  <form id="auth-claim" novalidate hidden>
+    <label class="fl" for="cl-user">ชื่อผู้ใช้</label>
+    <div class="dom"><input id="cl-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="เช่น jackerth"><span>@pacedee</span></div>
+    <button class="go" type="submit">ถัดไป · ตั้ง PIN</button>
   </form>
   <div id="auth-pin" hidden>
     <div id="auth-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -87,10 +127,10 @@ html.locked body{overflow:hidden}
       <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
       <span></span><button type="button" data-k="0">0</button><button type="button" class="ghost" data-k="del" aria-label="ลบ">ลบ</button>
     </div>
-    <button class="link" id="auth-forgot" type="button" hidden>ลืม PIN? ยืนยันด้วย OTP ใหม่</button>
+    <div class="row"><button class="link" id="auth-pin-back" type="button">ย้อนกลับ</button><button class="link" id="auth-pin-forgot" type="button">ลืม PIN</button><button class="link" id="auth-pin-out" type="button" hidden>เปลี่ยนบัญชี</button></div>
   </div>
   <div id="auth-msg" role="status" aria-live="polite"></div>
-  <p class="note">PIN เป็นตัวล็อกหน้าจอของเครื่องนี้ (ไม่ใช่รหัสบัญชี) ใส่ผิด 5 ครั้งต้องยืนยัน OTP ใหม่ · ล็อกเองเมื่อไม่ได้ใช้ 5 นาที</p>
+  <p class="note">ใส่ PIN ผิด 5 ครั้ง บัญชีพัก 15 นาที · ลืม PIN รับลิงก์ทางอีเมล · ล็อกเองเมื่อไม่ได้ใช้ 5 นาที</p>
 </div></div>
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
 
@@ -529,7 +569,7 @@ a.wpill::after{content:"";position:absolute;inset:-9px -4px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <script src="supabase.js?v=41d8bb734a"></script>
-<script src="standalone.js?v=b373cac4b3"></script>
+<script src="standalone.js?v=34aa8de21e"></script>
 <script>
 {
 const RACE = new Date(2027,0,23,18,30);
