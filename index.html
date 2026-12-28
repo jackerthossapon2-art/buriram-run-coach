@@ -879,6 +879,8 @@ function countdown(){
   if(ch){ch.classList.toggle('post',post);ch.setAttribute('aria-label',days>0?'อีก '+days+' วันถึง '+G.name:post?'จบ '+G.name+' แล้ว ตั้งเป้าหมายถัดไป':'วันนี้วันแข่ง '+G.name)}
 }
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// tapping the tab of the page you are already on scrolls back to the top
+document.addEventListener('click',e=>{const a=e.target.closest('nav.tabs a[href^="#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;if(a.getAttribute('href')!==location.hash&&!(location.hash===''&&a.dataset.tab==='today'))return;e.preventDefault();scrollTo({top:0,behavior:calm?'auto':'smooth'})});
 /* app chrome: standalone (Home Screen) detection + app bar turns glassy once content scrolls under it */
 const SA=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]standalone\b/.test(location.search)}catch(e){return false}})();
 document.documentElement.classList.toggle('standalone',SA);
