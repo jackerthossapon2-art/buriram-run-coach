@@ -6,6 +6,7 @@
 <title>PACEDEE</title>
 <meta name="description" content="PACEDEE แอปโค้ชวิ่งส่วนตัวใช้ได้ทุกวันและทุกงานวิ่ง ตั้งเป้าหมายงานวิ่งถัดไปได้เอง มีปฏิทินแผนซ้อมรายวันถึงวันแข่ง ข่าวและสาระวิ่งประจำวันแบบการ์ดเลื่อน ติ๊กว่าซ้อมแล้ว บันทึกผลการวิ่งและให้โค้ชวิเคราะห์จากภาพหน้าจอนาฬิกา แผนเพซและการกินเจลวันแข่ง และกราฟ VO2 Max. หน้าตาเป็นแผนที่เกมด่านสู่วันแข่ง มี XP ไฟต่อเนื่อง และเหรียญรางวัล การ์ดซ้อมของวันนี้ แบบเดียวกับแอปแผนซ้อมวิ่งหรือ training log.">
 <meta name="theme-color" content="#15112E" id="themec">
+<script>try{var pdT=JSON.parse(localStorage.getItem("rc-theme")||"null");if(pdT==="light"||pdT==="dark")document.documentElement.dataset.theme=pdT}catch(e){}</script>
 <meta name="application-name" content="PACEDEE">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <link rel="icon" href="icons/favicon.svg?v=3">
@@ -879,12 +880,16 @@ function countdown(){
   if(ch){ch.classList.toggle('post',post);ch.setAttribute('aria-label',days>0?'อีก '+days+' วันถึง '+G.name:post?'จบ '+G.name+' แล้ว ตั้งเป้าหมายถัดไป':'วันนี้วันแข่ง '+G.name)}
 }
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-set]');if(!b)return;setTheme(b.dataset.themeSet);document.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(typeof route==='function')route(true);setTimeout(()=>document.querySelector('[data-theme-set="'+b.dataset.themeSet+'"]')?.focus(),0)});
 // tapping the tab of the page you are already on scrolls back to the top
 document.addEventListener('click',e=>{const a=e.target.closest('nav.tabs a[href^="#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;if(a.getAttribute('href')!==location.hash&&!(location.hash===''&&a.dataset.tab==='today'))return;e.preventDefault();scrollTo({top:0,behavior:calm?'auto':'smooth'})});
 /* app chrome: standalone (Home Screen) detection + app bar turns glassy once content scrolls under it */
 const SA=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]standalone\b/.test(location.search)}catch(e){return false}})();
 document.documentElement.classList.toggle('standalone',SA);
 let solid=null;
+function themePaint(){const m=$('themec'),th=document.documentElement.dataset.theme,dk=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(m)m.content=dk?'#15112E':'#F5F3FF'}
+function setTheme(v){if(v!=='light'&&v!=='dark')v='auto';LS.set('rc-theme',v==='auto'?null:v);if(v==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;themePaint()}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',themePaint);
 function chromePaint(){const on=scrollY>6;if(on===solid)return;solid=on;$('appbar')?.classList.toggle('solid',on);const m=$('themec'),th=document.documentElement.dataset.theme,dk=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(m)m.content=dk?'#15112E':'#F5F3FF'}
 addEventListener('scroll',chromePaint,{passive:true});chromePaint();
 function toast(m){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
@@ -1870,6 +1875,8 @@ function vProfile(){
   h+=PBD.map(([k,,l])=>'<div><label for="pb-'+k+'">PB '+l+' (ชม:นาที:วิ)</label><input id="pb-'+k+'" inputmode="numeric" placeholder="'+(k==='k5'?'0:25:00':k==='k10'?'0:52:00':k==='half'?'1:57:42':'4:15:00')+'" value="'+esc(pb[k]||'')+'"></div>').join('')+'</div>';
   h+='<div><label for="pshoes">รองเท้า (คั่นแต่ละคู่ด้วย , สูงสุด 12 คู่)</label><textarea id="pshoes" rows="2">'+esc(P.shoes||'')+'</textarea></div>';
   h+='<div class="row"><button class="btn" type="submit">'+ic('check')+'บันทึกโปรไฟล์</button></div><div class="status" id="pfst" role="status"></div></form></details></section>';
+  const thv=LS.get('rc-theme',null)||'auto';
+  h+='<section class="card">'+hd('today','การแสดงผล')+'<div class="seg pvt" role="group" aria-label="โหมดสี" style="margin:0">'+[['light','สว่าง'],['dark','มืด'],['auto','ตามเครื่อง']].map(([k,l])=>'<button type="button" data-theme-set="'+k+'" aria-pressed="'+(thv===k)+'">'+l+'</button>').join('')+'</div><p class="small mute" style="margin:8px 0 0">ตามเครื่อง: สลับเองตามการตั้งค่าโหมดมืดของโทรศัพท์ ค่านี้จำไว้เฉพาะเครื่องนี้</p></section>';
   if(A)h+='<section class="card">'+hd('key','บัญชี',A.email?esc(A.email):'')+'<p class="small mute" style="margin:0">เข้าสู่ระบบด้วย <b>'+esc(A.username||'')+'@pacedee</b> และ PIN 6 หลัก</p><div class="acct"><button type="button" class="btn ghost" id="acct-pin">'+ic('key')+'เปลี่ยน PIN</button><button type="button" class="btn ghost" id="acct-out">'+ic('logout')+'ออกจากระบบ</button></div></section>';
   return h+'</div>';
 }
