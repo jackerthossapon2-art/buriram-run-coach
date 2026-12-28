@@ -1,7 +1,7 @@
 /* PACEDEE offline shell. Pages: network first, cached copy when offline.
    Scripts, fonts, icons: cache first (their URLs change when they change).
    Supabase and other sites are never cached. */
-const CACHE = 'pacedee-9baaf9d269';
+const CACHE = 'pacedee-ca1f286c43';
 const SHELL = ['./', './index.html', './manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

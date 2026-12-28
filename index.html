@@ -608,7 +608,9 @@ tr:last-child td{border-bottom:0}
 .nl li span{flex:1;min-width:0}
 .nl .n-fix{background:color-mix(in srgb,#f2b705 13%,transparent);border-radius:10px;padding-inline:10px;border-top-color:transparent}
 .nl .n-fix .ic{color:light-dark(#8a5a00,#f2c45a)}.nl .n-ok .ic{color:#2e9d36}.nl .n-next{font-weight:600}.nl .n-next .ic{color:var(--acc)}
-.nl .n-adj{background:color-mix(in srgb,#3b7bd9 10%,transparent);border-radius:10px;padding-inline:10px;border-top-color:transparent}.nl .n-adj .ic{color:light-dark(#1f4fa8,#a9c6ff)}.nl .n-stop{background:color-mix(in srgb,#e0512f 11%,transparent);border-radius:10px;padding-inline:10px;border-top-color:transparent}.nl .n-stop .ic,.ntag.t-stop{color:light-dark(#b23a1c,#ff9c84)}.nl li+li.n-stop{margin-top:6px}
+.nl .n-adj{background:color-mix(in srgb,#3b7bd9 10%,transparent);border-radius:10px;padding-inline:10px;border-top-color:transparent}.nl .n-adj .ic{color:light-dark(#1f4fa8,#a9c6ff)}#view details>summary:not([class]),#view details>summary.small{min-height:44px;display:flex;align-items:center;gap:6px}
+#view p.small>a:only-child{display:inline-flex;align-items:center;min-height:44px}
+.nl .n-stop{background:color-mix(in srgb,#e0512f 11%,transparent);border-radius:10px;padding-inline:10px;border-top-color:transparent}.nl .n-stop .ic,.ntag.t-stop{color:light-dark(#b23a1c,#ff9c84)}.nl li+li.n-stop{margin-top:6px}
 .ntag.t-adj{color:light-dark(#1f4fa8,#a9c6ff)}
 .nl li+li.n-fix,.nl li+li.n-adj{margin-top:6px}
 .nl .n-hdr{font-weight:700;color:var(--mute);font-size:13px;padding-top:14px}
@@ -773,7 +775,7 @@ a.wpill::after{content:"";position:absolute;inset:-9px -4px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <script src="supabase.js?v=41d8bb734a"></script>
-<script src="standalone.js?v=e5dd4ec2a4"></script>
+<script src="standalone.js?v=02e472b85a"></script>
 <script>
 {
 const RACE = new Date(2027,0,23,18,30);
@@ -1053,7 +1055,7 @@ function vToday(){
   const planned=sumKm(S.plan.filter(x=>x.date>=m&&x.date<=e)), done=sumKm(runsIn(m,e));
   const next=S.plan.filter(x=>x.date>t).sort((a,b)=>a.date<b.date?-1:1).slice(0,3);
   const notes=[...S.notes].filter(n=>n&&typeof n==='object').sort((a,b)=>(b.date||'')!==(a.date||'')?((b.date||'')<(a.date||'')?-1:1):num(b.created||b.updated)-num(a.created||a.updated)).slice(0,8);
-  let h='<div class="stack-v">'+festCard()+nextRaceLine();
+  let h='<div class="stack-v">'+(RCW?'':'<a class="nextrace" href="'+SITE+'" target="_blank" rel="noopener">'+ic('flag')+'<span>ข้อมูลล่าสุดและผลจาก Apple Watch อยู่บน<b> เว็บ PACEDEE</b></span><em>เปิด</em></a>')+festCard()+nextRaceLine();
   h+='<section class="card hero-card'+(p?' t-'+esc(p.type):'')+'">'+(p?'<span class="wm" aria-hidden="true">'+tic(p.type)+'</span>':'')+'<div class="row"><span class="mute">'+esc(thd(t))+'</span>'+(p?chip(p.type):'')+watchPill()+'</div>';
   if(p){
     h+=(num(p.km)?'<div class="hk"><div class="knum num">'+esc(p.km)+'<small>กม.</small></div></div>':'')+'<h2 class="today-title">'+esc(p.title)+'</h2><p style="margin:0;color:#cfd7b8">'+esc(p.detail)+'</p>';
@@ -1546,20 +1548,21 @@ function wKeyHTML(){
 }
 const WCOPY={url:()=>RCW.endpoint,apikey:()=>RCW.apikey,key:()=>W.key,ctype:()=>'application/json'};
 function cv(label,key,shown){const v=shown!=null?shown:WCOPY[key]();return '<div class="cv"><small>'+label+'</small><code>'+esc(v)+'</code>'+(key&&(key!=='key'||W.key)?'<button type="button" class="cpy" data-copy="'+key+'" aria-label="คัดลอก '+esc(label.replace(/<[^>]+>/g,''))+'">'+ic('copy')+'คัดลอก</button>':'')+'</div>'}
-function wHeaders(){return cv('Header <b>apikey</b>','apikey')+cv('Header <b>x-run-key</b> = รหัสจากข้อ 1','key',W.key?W.key.slice(0,6)+'…'+W.key.slice(-4)+' (48 ตัว)':'— สร้างรหัสในข้อ 1 ก่อน —')+cv('Header <b>Content-Type</b>','ctype')}
+function wHeaders(){return cv('Header <b>apikey</b>','apikey')+cv('Header <b>x-run-key</b> = รหัสที่สร้างไว้ด้านบน','key',W.key?W.key.slice(0,6)+'…'+W.key.slice(-4)+' (48 ตัว)':'— สร้างรหัสด้านบนก่อน —')+cv('Header <b>Content-Type</b>','ctype')}
 function wStepsHTML(){
   const u=t=>'<span class="ui">'+t+'</span>';
   let h='<div class="method"><div class="mh"><span class="mtag">2</span><b>ตั้งค่าด้วยคำสั่งลัด (ฟรี)</b><span class="tagx free">ฟรี ครึ่งอัตโนมัติ</span></div>';
-  h+='<p class="small mute" style="margin:8px 0 0">สร้างคำสั่งลัดครั้งเดียว ให้ทำงานเองหลังจบ Workout <b>ชื่อเมนูใน Shortcuts อาจต่างจากนี้เล็กน้อยตามเวอร์ชัน iOS</b> และถ้าเครื่องตั้งภาษาไทยจะเป็นชื่อภาษาไทย</p><ol class="steps">';
-  h+='<li>เปิดแอป Shortcuts → '+u('+')+' สร้างคำสั่งลัดใหม่ ตั้งชื่อ "ส่งผลวิ่ง"</li>';
-  h+='<li>เพิ่ม '+u('Find Health Samples')+' → Type '+u('Workouts')+' ตัวกรอง '+u('Start Date')+' '+u('is today')+' เรียง '+u('Latest First')+' '+u('Limit')+' 1</li>';
-  h+='<li>เพิ่ม '+u('Get Details of Health Sample')+' 3 ครั้ง เอา '+u('Start Date')+', '+u('End Date')+', '+u('Duration')+' ตั้งชื่อตัวแปร start / end / dur (dur ต้องเป็นวินาที ถ้าได้เป็นนาที ใช้ '+u('Convert Measurement')+' → Seconds)</li>';
-  h+='<li>'+u('Find Health Samples')+' → '+u('Walking + Running Distance')+' ที่ Start Date อยู่ระหว่าง start ถึง end → '+u('Calculate Statistics')+' '+u('Sum')+' (หน่วยกิโลเมตร) = km</li>';
-  h+='<li>'+u('Find Health Samples')+' → '+u('Heart Rate')+' ช่วงเวลาเดียวกัน → '+u('Calculate Statistics')+' '+u('Average')+' = hr</li>';
-  h+='<li>เพิ่ม '+u('Dictionary')+' 5 ช่อง<div class="dict"><div><span>Key</span><span>ชนิด</span><span>ค่า</span></div><div><code>date</code><span>Text</span><span>Format Date ของ start แบบ Custom <code>yyyy-MM-dd</code></span></div><div><code>start</code><span>Text</span><span>Format Date ของ start แบบ ISO 8601</span></div><div><code>duration_s</code><span>Number</span><span>dur (วินาที)</span></div><div><code>km</code><span>Number</span><span>km</span></div><div><code>hr</code><span>Number</span><span>hr</span></div></div></li>';
-  h+='<li>เพิ่ม '+u('Get Contents of URL')+' → URL'+cv('URL','url')+'<span class="hint">แตะ '+u('Show More')+': '+u('Method')+' = '+u('POST')+' '+u('Request Body')+' = '+u('JSON')+' ใส่ 5 ช่องเดียวกับข้อ 6 (หรือเลือก '+u('File')+' แล้วเลือกตัวแปร Dictionary) '+u('Headers')+' เพิ่ม 3 ค่า</span>'+wHeaders()+'</li>';
-  h+='<li>แท็บ '+u('Automation')+' → '+u('+')+' → '+u('Apple Watch Workout')+' → '+u('Ends')+' (เลือก Running) → '+u('Run Immediately')+' → เลือก "ส่งผลวิ่ง" ถ้าไม่มีตัวเลือกนี้ ใช้ '+u('Time of Day')+' 21:00 ทุกวันแทน</li></ol>';
-  h+='<p class="small mute">ครึ่งอัตโนมัติ: บางครั้ง iOS ขอให้ปลดล็อกเครื่องหรือแตะยืนยันก่อนส่ง และส่งเฉพาะวิ่งล่าสุดของวันนั้น</p>';
+  h+='<p class="small mute" style="margin:8px 0 0">วิ่งจบ iPhone จะถาม "วิ่งกี่นาที" แล้วรวมระยะกับชีพจรจากแอป Health ในช่วงเวลานั้นส่งเข้ามาให้ ชื่อเมนูอาจต่างเล็กน้อยตามเวอร์ชัน iOS เมนูที่มี "กดค้าง" ให้กดค้างที่ช่องนั้นเพื่อเลือกตัวแปร</p><ol class="steps">';
+  h+='<li>เปิดแอป Shortcuts สร้างคำสั่งลัดใหม่ชื่อ "ส่งผลวิ่ง" แล้วเพิ่ม '+u('Ask for Input')+' ชนิด '+u('Number')+' คำถาม "วิ่งกี่นาที"</li>';
+  h+='<li>'+u('Adjust Date')+' → '+u('Subtract')+' '+u('Provided Input')+' '+u('minutes')+' from '+u('Current Date')+' แล้ว '+u('Set Variable')+' ชื่อ <code>Start</code></li>';
+  h+='<li>'+u('Find Health Samples')+' → Type '+u('Walking + Running Distance')+' ตัวกรอง '+u('Start Date')+' '+u('is between')+' Start กับ '+u('Current Date')+' (กดค้างแต่ละช่อง) เพิ่มตัวกรอง '+u('Source')+' '+u('is')+' Apple Watch ของคุณ (กันนับระยะซ้ำกับ iPhone) Unit '+u('km')+' ปิด '+u('Limit')+' แล้ว '+u('Calculate Statistics')+' '+u('Sum')+' → Set Variable <code>km</code></li>';
+  h+='<li>ทำแบบเดียวกันกับ '+u('Heart Rate')+' (ตัวกรองเหมือนข้อ 3) → '+u('Calculate Statistics')+' '+u('Average')+' → Set Variable <code>hr</code></li>';
+  h+='<li>'+u('Calculate')+' Provided Input × 60 → <code>sec</code> จากนั้น '+u('Format Date')+' ของ Start แบบ '+u('Custom')+' <code>yyyy-MM-dd</code> Locale '+u('English (United States)')+' (กันปี พ.ศ.) → <code>day</code> และ Format Date ของ Start แบบ '+u('ISO 8601')+' เปิดเวลา → <code>iso</code></li>';
+  h+='<li>เพิ่ม '+u('Get Contents of URL')+cv('URL','url')+'<span class="hint">แตะ ⌄: '+u('Method')+' = '+u('POST')+' '+u('Headers')+' เพิ่ม 3 ค่า</span>'+wHeaders()+'<span class="hint">'+u('Request Body')+' = '+u('JSON')+' เพิ่ม 5 ช่อง: พิมพ์ชื่อช่องทางซ้าย และเลือกตัวแปรทางขวา</span><div class="dict"><div><span>ชื่อช่อง</span><span>ชนิด</span><span>ตัวแปร</span></div><div><code>date</code><span>Text</span><span>day</span></div><div><code>start</code><span>Text</span><span>iso</span></div><div><code>duration_s</code><span>Number</span><span>sec</span></div><div><code>km</code><span>Number</span><span>km</span></div><div><code>hr</code><span>Number</span><span>hr</span></div></div></li>';
+  h+='<li>เพิ่ม '+u('Show Notification')+' ใส่ตัวแปร '+u('Contents of URL')+' จะเห็นผล เช่น imported 1 หรือเหตุผลที่ไม่บันทึก</li>';
+  h+='<li>ตั้งค่า iPhone: '+u('Settings')+' → '+u('Apps')+' → '+u('Shortcuts')+' → '+u('Advanced')+' เปิด '+u('Allow Sharing Large Amounts of Data')+' (ไม่อย่างนั้น iOS จะไม่ยอมส่งข้อมูล Health จำนวนมาก)</li>';
+  h+='<li>ในแอป Shortcuts ไปที่ '+u('Automation')+' → '+u('+')+' → '+u('Apple Watch Workout')+' → '+u('Ends')+' → '+u('Running')+' เปิด '+u('Notify')+' ปิด '+u('Confirm Before Run')+' แล้วเพิ่ม '+u('Run Shortcut')+' เลือก "ส่งผลวิ่ง" (iOS รุ่นใหม่สร้างคำสั่งลัดเปล่าให้ จึงต้องเพิ่ม Run Shortcut เอง)</li></ol>';
+  h+='<p class="small mute">วิ่งจบแล้ว<b>ตอบจำนวนนาทีทันที</b> เพราะระบบนับย้อนจากเวลาที่ตอบ ถ้าตอบช้า ช่วงต้นของการวิ่งจะหายไป ใส่เวลาตั้งแต่เริ่มจนจบรวมช่วงหยุดพัก ส่งซ้ำได้ ระบบจะอัปเดตผลวิ่งเดิมไม่สร้างซ้ำ แผนวันนั้นจะถูกติ๊กว่าซ้อมแล้วเมื่อวิ่งได้อย่างน้อยครึ่งหนึ่งของระยะในแผน ทดสอบการเชื่อมต่อได้โดยเพิ่มช่อง <code>test</code> = 1 ชั่วคราว (ไม่บันทึกอะไร) แล้วลบออก</p>';
   h+='<details class="fold" id="wpaid"><summary>'+ic('chev')+'ทางเลือกแบบเสียเงิน: แอป Health Auto Export (อัตโนมัติเต็มรูปแบบ)</summary><div style="padding-bottom:6px"><span class="tagx paid">ต้องซื้อ Premium</span>';
   h+='<p class="small mute" style="margin:8px 0 0">ส่งผลวิ่งเองทุกชั่วโมงเบื้องหลัง ต้องซื้อ Premium ในแอป (แบบตลอดชีพราว US$24.99 ทดลองฟรี 7 วัน)</p><ol class="steps">';
   h+='<li>ติดตั้ง <b>Health Auto Export – JSON+CSV</b> จาก App Store เปิดแอป แล้วอนุญาตให้อ่าน Workouts, Heart Rate และ Distance</li>';

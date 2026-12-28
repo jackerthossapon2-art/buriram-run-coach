@@ -1,5 +1,6 @@
 // PaceDee sign-in: username + 6-digit PIN, reset by email link.
-// The account password is never the PIN itself: it is HMAC(server key, user id + PIN),
+// The account password is never the PIN itself: it is HMAC(secret pepper, user id + PIN) (v2; v1 used the service key
+// and is upgraded on the next good sign-in),
 // computed only here, so the PIN can only be tried through this function, which counts
 // wrong tries (5 → locked 15 min). The username lives in app_metadata, which only the server can change.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -25,11 +26,21 @@ const cors = (o: string | null) => ({
   "Vary": "Origin",
 });
 
-async function derive(uid: string, pin: string) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(SERVICE), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("pacedee:" + uid + ":" + pin));
-  return "pd1." + btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=+$/, "");
+async function hmac(secret: string, msg: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(msg));
+  return btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=+$/, "");
 }
+let pepper = "";
+async function getPepper() {
+  if (pepper) return pepper;
+  const { data, error } = await admin.from("pd_secret").select("v").eq("k", "pin_pepper").single();
+  if (error || !data?.v || data.v.length < 32) throw new Error("pepper missing");
+  return (pepper = data.v);
+}
+// v2: dedicated secret; v1 (legacy): service key, only tried for accounts not yet upgraded
+const derive = async (uid: string, pin: string) => "pd2." + await hmac(await getPepper(), "pacedee:" + uid + ":" + pin);
+const deriveV1 = async (uid: string, pin: string) => "pd1." + await hmac(SERVICE, "pacedee:" + uid + ":" + pin);
 const PIN_RE = /^\d{6}$/;
 const weakPin = (p: string) => /^(\d)\1{5}$/.test(p) || "0123456789".includes(p) || "9876543210".includes(p);
 const cleanUser = (u: unknown) => String(u ?? "").trim().toLowerCase().replace(/@pacedee$/, "");
@@ -84,9 +95,10 @@ Deno.serve(async req => {
         if (users.some(u => u.app_metadata?.pd_username === username)) return reply({ error: "username_taken" }, 409);
         const dayAgo = Date.now() - 86400000;
         if (users.filter(u => Date.parse(u.created_at) > dayAgo).length >= 20) return reply({ error: "busy" }, 429);
+        await getPepper(); // fail before creating the account, never after
         const { data, error } = await admin.auth.admin.createUser({
           email, email_confirm: true, password: crypto.randomUUID() + crypto.randomUUID(),
-          app_metadata: { pd_username: username },
+          app_metadata: { pd_username: username, pd_kdf: 2 },
         });
         if (error || !data.user) return reply({ error: "create_failed" }, 400);
         const pw = await derive(data.user.id, pin);
@@ -101,15 +113,24 @@ Deno.serve(async req => {
         const am = u.app_metadata || {};
         if (am.pd_lock_until && Date.parse(am.pd_lock_until) > Date.now()) return reply({ error: "locked", until: am.pd_lock_until }, 423);
         if (!u.app_metadata?.pd_username) return reply({ error: "bad_login" }, 401);
-        const s = await session(u.email, await derive(u.id, pin));
+        let s = await session(u.email, await derive(u.id, pin));
+        if (!s && am.pd_kdf !== 2) {
+          // legacy password: if it matches, move the account to the v2 secret and sign in with that
+          const old = await session(u.email, await deriveV1(u.id, pin));
+          if (old) {
+            const pw = await derive(u.id, pin);
+            const { error: ue } = await admin.auth.admin.updateUserById(u.id, { password: pw, app_metadata: { pd_kdf: 2, pd_fails: 0, pd_lock_until: null } });
+            s = ue ? old : (await session(u.email, pw)) || old;
+          }
+        }
         if (s) {
-          if (am.pd_fails) await admin.auth.admin.updateUserById(u.id, { app_metadata: { pd_fails: 0, pd_lock_until: null } });
+          if (am.pd_fails || am.pd_lock_until) await admin.auth.admin.updateUserById(u.id, { app_metadata: { pd_fails: 0, pd_lock_until: null } });
           return reply({ ok: true, username: am.pd_username, session: s });
         }
         const fails = (am.pd_fails | 0) + 1;
         const lock = fails >= MAX_FAILS ? new Date(Date.now() + LOCK_MS).toISOString() : null;
         await admin.auth.admin.updateUserById(u.id, { app_metadata: { pd_fails: lock ? 0 : fails, pd_lock_until: lock } });
-        return reply(lock ? { error: "locked", until: lock } : { error: "bad_login", left: MAX_FAILS - fails }, lock ? 423 : 401);
+        return reply(lock ? { error: "locked", until: lock } : { error: "bad_login" }, lock ? 423 : 401);
       }
       case "reset": {
         // unknown accounts get the same answer as a sent email; only a full project email quota is reported, to everyone
@@ -144,7 +165,7 @@ Deno.serve(async req => {
         }
         const pw = await derive(u.id, pin);
         const { error: e2 } = await admin.auth.admin.updateUserById(u.id, {
-          password: pw, app_metadata: { pd_username: username, pd_fails: 0, pd_lock_until: null },
+          password: pw, app_metadata: { pd_username: username, pd_kdf: 2, pd_fails: 0, pd_lock_until: null },
         });
         if (e2) return reply({ error: "update_failed" }, 400);
         // a new PIN ends every other signed-in device (they must sign in again with the new PIN)

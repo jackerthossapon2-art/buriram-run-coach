@@ -126,7 +126,7 @@
     expired: 'ลิงก์หมดอายุหรือใช้ไปแล้ว ขอลิงก์ใหม่ได้ที่ "ลืม PIN"', offline: 'ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง',
     create_failed: 'สมัครไม่สำเร็จ ลองใหม่อีกครั้ง', update_failed: 'บันทึก PIN ไม่สำเร็จ ลองใหม่อีกครั้ง', server: 'ระบบขัดข้อง ลองใหม่อีกครั้ง'
   };
-  const errText = j => (ERR[j.error] || ERR.server) + (j.error === 'bad_login' && j.left ? ' (เหลืออีก ' + j.left + ' ครั้ง)' : '');
+  const errText = j => (ERR[j.error] || ERR.server);
 
   /* ---------- screens ---------- */
   const ov = $('auth');
