@@ -43,6 +43,8 @@ a,button,label,summary{touch-action:manipulation}
 #auth{color-scheme:dark;position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));color:var(--ink);background:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 30% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 14%,#fff,transparent),radial-gradient(1px 1px at 88% 40%,#fff,transparent),radial-gradient(1px 1px at 8% 62%,#fff,transparent),radial-gradient(1.5px 1.5px at 64% 88%,#fff,transparent),radial-gradient(1px 1px at 22% 92%,#fff,transparent),radial-gradient(120% 70% at 80% 0,#3A2C7A,#15112E 65%);overflow:auto}
 #auth[hidden]{display:none}
 html.locked body{overflow:hidden}
+html.locked #view,html.locked nav.tabs,html.locked .appbar{visibility:hidden}
+html.locked main{height:0;overflow:hidden;contain:paint}
 #auth .box{width:min(380px,100%);background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:var(--r,22px);padding:26px 22px;box-shadow:0 26px 50px -20px #000;text-align:center}
 #auth .brand{font-weight:800;font-size:16px;letter-spacing:.03em;color:var(--gold-ink);margin:0 0 14px}
 #auth h2{font-size:28px;font-weight:800;margin:0 0 4px}
@@ -73,7 +75,7 @@ html.locked body{overflow:hidden}
 #auth .note{margin:14px 0 0;font-size:12px;color:var(--mute)}
 #logout{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;padding:0}#logout svg{width:20px;height:20px}#logout[hidden]{display:none}
 /* ---------- PIN step: full screen, keycaps (spec pin-dirs/spec.md) ---------- */
-#auth{transition:opacity .28s ease,transform .28s ease}#auth.leaving{opacity:0;transform:scale(1.02)}
+#auth{background-color:#15112E}#auth.leaving .box{opacity:0;transition:opacity .12s}#auth.leaving{opacity:0;transition:opacity .16s .08s}
 #auth.pinmode[hidden]{display:none}
 #auth.pinmode{display:flex;justify-content:center;place-items:initial;overflow:hidden;padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 #auth.pinmode .box{width:min(420px,100%);height:100%;max-height:none;overflow:visible;display:flex;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none;padding:0}
@@ -126,7 +128,7 @@ html.locked body{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){
  #auth-pad .key,#auth-pad .key.is-down,#auth-pad .key:active,#auth-pad .key::before{transition:none!important;transform:none!important}
- #auth-dots i.pop,#auth-dots.err,#auth-dots.wait i.on{animation:none!important}#auth,#auth.leaving{transition:none;transform:none}
+ #auth-dots i.pop,#auth-dots.err,#auth-dots.wait i.on{animation:none!important}#auth,#auth.leaving,#auth.leaving .box{transition:none}
 }
 </style>
 </head>
@@ -280,6 +282,7 @@ nav.tabs a.tab-act[aria-current=page]{background:none}
 @media(min-width:901px) and (max-width:1120px){nav.tabs a{padding:0 9px;gap:5px}.bn span{display:none}.cdchip span{display:none}.cdchip{padding:0 10px}}
 @media(max-width:380px){.big{font-size:84px}}
 .roll{display:inline-grid;text-align:end}.roll>*{grid-area:1/1}.roll>i{visibility:hidden;font-style:normal}#view{display:flow-root}
+.sks{display:grid;gap:14px}.sk{display:block;border-radius:var(--r);background:var(--soft)}.sks .sk:first-child{border-radius:28px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 body[data-view=run] #view>:first-child{margin-top:calc(-6px - var(--sat) - var(--ab))}body[data-view=run] .win+*,body[data-view=run] .acts+.rhd{padding-top:20px}body[data-view=today] .mebtn{visibility:hidden}
 .rhd{position:relative;margin:0 -16px;padding:calc(var(--sat) + var(--ab) + 4px) 24px 44px;background:radial-gradient(120% 90% at 50% 0,light-dark(#E5DFFF,#3A2C7A),var(--bg) 75%)}
@@ -562,7 +565,7 @@ h3{font-size:18px;font-weight:600}
 .li:first-of-type{border-top:0}
 .li .grow{flex:1}
 </style>
-<main><div class="wrap" id="view"><p class="mute">กำลังโหลด…</p></div></main>
+<main><div class="wrap" id="view" aria-busy="true"><div class="sks" aria-hidden="true"><i class="sk" style="height:66px"></i><i class="sk" style="height:322px"></i><i class="sk" style="height:212px"></i><i class="sk" style="height:355px"></i></div><p class="sr">กำลังโหลด</p></div></main>
 
 <style>
 /* plan */
@@ -843,7 +846,7 @@ a.wpill::after{content:"";position:absolute;inset:-9px -4px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <script src="supabase.js?v=41d8bb734a"></script>
-<script src="standalone.js?v=1660055b65"></script>
+<script src="standalone.js?v=ecbb315fbe"></script>
 <script>
 {
 const RACE = new Date(2027,0,23,18,30);
@@ -2269,6 +2272,8 @@ function raceTabHref(){const sub=LS.get('rc-racesub','');const pick=LS.get('rc-r
 let cur='', rendered=false, stale=false;
 document.addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!(document.activeElement&&document.activeElement.closest('#view form')))route(false)},0));
 let gsig='';
+const skel=n=>'<div class="sks" aria-hidden="true">'+(n==='today'?[66,322,212,355,472]:[150,280,280]).map(h=>'<i class="sk" style="height:'+h+'px"></i>').join('')+'</div><p class="sr">กำลังโหลด</p>';
+const pdReady=()=>requestAnimationFrame(()=>{if(window.__pdReady)return;window.__pdReady=true;dispatchEvent(new Event('pacedee:ready'))});
 let rq=0,lastHtml='';const routeSoon=()=>{rq||(rq=requestAnimationFrame(()=>{rq=0;route(false)}))};
 function route(force){
   countdown();
@@ -2290,11 +2295,12 @@ function route(force){
   const opened=name===cur?[...document.querySelectorAll('#view details[id]')].map(d=>[d.id,d.open]):[];
   const sl=name===cur?$('stories')?.scrollLeft||0:0;
   let html;
-  if(!S.loaded&&name!=='tools')html=(name==='race'?raceSeg('race'):'')+'<p class="mute">'+(S.err?esc(S.err):'กำลังโหลด…')+'</p>';
+  if(!S.loaded&&name!=='tools')html=(name==='race'?raceSeg('race'):'')+(S.err?'<p class="mute">'+esc(S.err)+'</p>':skel(name));
   else html=VIEWS[name]();
   if(!force&&name===cur&&rendered&&html===lastHtml){fuelTick();celeb();paintMe();return}
   lastHtml=html;
-  $('view').innerHTML=html;document.body.dataset.view=name;
+  $('view').innerHTML=html;document.body.dataset.view=name;$('view').setAttribute('aria-busy',String(!S.loaded&&name!=='tools'&&!S.err));
+  if((S.loaded||S.err)&&!window.__pdReady)pdReady();
   for(const [id,v] of Object.entries(keep)){const e=$(id);if(e&&!(e.type==='file'))e.value=v}
   for(const [id,o] of opened){const d=$(id);if(d&&id!=='wdet')d.open=o}
   if($('stories')){if(sl)$('stories').scrollLeft=sl;storySync($('stories'))}

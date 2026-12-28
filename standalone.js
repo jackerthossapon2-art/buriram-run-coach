@@ -135,6 +135,7 @@
   let pending = null;            // what the PIN pad is for: {kind:'login'|'register'|'set', ...}
   let newProfile = null;         // sign-up answers, written to meta/profile once the db is ready
   function show(id, title, sub){
+    if(!document.documentElement.classList.contains('locked')) savedY = scrollY; // collapsing the app while locked resets scroll; put it back on unlock
     ov.hidden = false; document.documentElement.classList.add('locked'); document.documentElement.style.overscrollBehavior = 'none'; setInert(true);
     screens.forEach(s => $(s).hidden = s !== id);
     ov.classList.toggle('pinmode', id === 'auth-pin'); ov.classList.remove('leaving');
@@ -145,7 +146,10 @@
     ov.querySelector('.box').scrollTop = 0;
   }
   function msg(t, ok){ const m = $('auth-msg'); m.textContent = t; m.classList.toggle('ok', !!ok); }
-  function hide(){ ov.hidden = true; ov.classList.remove('pinmode', 'leaving'); document.documentElement.classList.remove('locked'); document.documentElement.style.overscrollBehavior = ''; setInert(false); }
+  let savedY = 0;
+  function unlockView(){ if(!document.documentElement.classList.contains('locked')) return; document.documentElement.classList.remove('locked'); if(savedY > 0) scrollTo({top: savedY, behavior: 'instant'}); savedY = 0; }
+  const frames = n => new Promise(r => { const f = () => (--n <= 0 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+  function hide(){ ov.hidden = true; ov.classList.remove('pinmode', 'leaving'); unlockView(); document.documentElement.style.overscrollBehavior = ''; setInert(false); }
   function setInert(on){ for(const el of document.body.children){ if(el.id !== 'auth' && el.tagName !== 'SCRIPT') el.inert = on; } }
   const cleanUser = v => String(v).trim().toLowerCase().replace(/@pacedee$/, '');
   const USER_RE = /^[a-z0-9][a-z0-9._]{2,19}$/;
@@ -247,13 +251,19 @@
     failing = true; dotsEl.classList.remove('err', 'wait'); void dotsEl.offsetWidth; dotsEl.classList.add('err'); haptic([12,40,12]);
     const tok = ++failTok; setTimeout(() => { if(tok !== failTok || !failing) return; failing = false; dotsEl.classList.remove('err'); entry = ''; dots(0); }, RM.matches ? 600 : 420);
   }
-  function okAnim(){
-    if(ov.hidden || $('auth-pin').hidden) return Promise.resolve();
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const appReady = () => window.__pdReady ? Promise.resolve() : new Promise(r => addEventListener('pacedee:ready', r, {once:true}));
+  /* correct PIN: mint dots, wait (max 1.2 s) until the app has painted real content, then fade out */
+  async function okAnim(){
+    if(ov.hidden || $('auth-pin').hidden) return;
     okGoing = true; dots(6); dotsEl.classList.remove('wait'); dotsEl.classList.add('ok'); haptic(18);
-    return new Promise(r => setTimeout(() => {
-      if(RM.matches){ r(); return; }
-      ov.classList.add('leaving'); setTimeout(r, 280);
-    }, 360)).then(() => { okGoing = false; dotsEl.classList.remove('ok'); entry = ''; dots(0); });
+    let ready = !!window.__pdReady;
+    const t = setTimeout(() => { if(!ready) dotsEl.classList.add('wait'); }, 360);
+    await Promise.all([sleep(360), Promise.race([appReady().then(() => { ready = true; }), sleep(1200)])]);
+    clearTimeout(t); dotsEl.classList.remove('wait');
+    unlockView(); await frames(2); // let the app lay out before the fade starts, so the fade itself never hitches
+    if(!RM.matches){ ov.classList.add('leaving'); await sleep(240); }
+    okGoing = false; dotsEl.classList.remove('ok'); entry = ''; dots(0);
   }
   if(localStorage.getItem('rc-debug')) window.__pinOk = () => { entry = '123456'; dots(); dotsEl.classList.add('ok'); };
   /* press feel: keycap goes down on pointerdown (one rect read), the digit is committed on click */
@@ -323,7 +333,7 @@
     const st = LS.get();
     if(!st){ await resetAll(); return; }
     msg('กำลังตรวจสอบ…');
-    if((await pinHash(pin, st.salt)) === st.hash){ st.fails = 0; LS.set(st); await okAnim(); unlock(); return; }
+    if((await pinHash(pin, st.salt)) === st.hash){ st.fails = 0; LS.set(st); startData(); await okAnim(); unlock(); return; }
     st.fails = (st.fails|0) + 1; LS.set(st); fail();
     if(st.fails >= MAX_FAILS){ await resetAll('ใส่ PIN ผิด ' + MAX_FAILS + ' ครั้ง เข้าสู่ระบบใหม่อีกครั้ง'); return; }
     msg('PIN ไม่ถูกต้อง เหลืออีก ' + (MAX_FAILS - st.fails) + ' ครั้ง');
@@ -334,6 +344,7 @@
     if(error || !data.session){ loginScreen(ERR.server); return; }
     session = data.session;
     await remember(session.user.id, pin, j.username);
+    startData();
     recSet(null); pending = null; await okAnim(); unlock();
   }
   function press(k){
@@ -401,14 +412,16 @@
     try{ const {error} = await sb.auth.getUser(); if(error && error.status && error.status < 500) resetAll('บัญชีนี้ออกจากระบบแล้ว (อาจเปลี่ยน PIN จากเครื่องอื่น) เข้าสู่ระบบใหม่อีกครั้ง'); }catch(e){}
   }
   sb.auth.onAuthStateChange(ev => { if(ev === 'SIGNED_OUT' && dbGiven) location.reload(); });
+  /* hand the db to the app (once): the owner's first sign-in takes the prepared training data (sign-ups stay closed
+     until then, so the only account that can reach this is the owner's); afterwards it does nothing */
+  let seedP = null;
+  function startData(){
+    if(!seedP){ dbGiven = true; seedP = sb.rpc('run_claim_seed').then(() => {}, () => {}).finally(() => { window.__waitLogin = false; resolveDb(db); }); }
+    return seedP;
+  }
   function unlock(){
-    hide(); hiddenAt = 0; checkServer();
-    if(!dbGiven){
-      dbGiven = true;
-      /* the owner's first sign-in takes the prepared training data (sign-ups stay closed until then,
-         so the only account that can reach this is the owner's); afterwards it does nothing */
-      sb.rpc('run_claim_seed').then(() => {}, () => {}).finally(() => { window.__waitLogin = false; resolveDb(db); saveProfile(); });
-    } else saveProfile();
+    if(!ov.hidden) hide(); hiddenAt = 0; checkServer();
+    startData().then(saveProfile);
   }
   $('logout').addEventListener('click', () => resetAll());
   /* account actions for the profile page */
