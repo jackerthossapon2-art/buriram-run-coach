@@ -135,8 +135,9 @@
   let pending = null;            // what the PIN pad is for: {kind:'login'|'register'|'set', ...}
   let newProfile = null;         // sign-up answers, written to meta/profile once the db is ready
   function show(id, title, sub){
-    ov.hidden = false; document.documentElement.classList.add('locked'); setInert(true);
+    ov.hidden = false; document.documentElement.classList.add('locked'); document.documentElement.style.overscrollBehavior = 'none'; setInert(true);
     screens.forEach(s => $(s).hidden = s !== id);
+    ov.classList.toggle('pinmode', id === 'auth-pin'); ov.classList.remove('leaving');
     $('auth-title').textContent = title; $('auth-sub').textContent = sub || '';
     msg('');
     const f = $(id).querySelector('input,select');
@@ -144,7 +145,7 @@
     ov.querySelector('.box').scrollTop = 0;
   }
   function msg(t, ok){ const m = $('auth-msg'); m.textContent = t; m.classList.toggle('ok', !!ok); }
-  function hide(){ ov.hidden = true; document.documentElement.classList.remove('locked'); setInert(false); }
+  function hide(){ ov.hidden = true; ov.classList.remove('pinmode', 'leaving'); document.documentElement.classList.remove('locked'); document.documentElement.style.overscrollBehavior = ''; setInert(false); }
   function setInert(on){ for(const el of document.body.children){ if(el.id !== 'auth' && el.tagName !== 'SCRIPT') el.inert = on; } }
   const cleanUser = v => String(v).trim().toLowerCase().replace(/@pacedee$/, '');
   const USER_RE = /^[a-z0-9][a-z0-9._]{2,19}$/;
@@ -232,9 +233,51 @@
   });
 
   /* PIN keypad */
-  function dots(){ document.querySelectorAll('#auth-dots i').forEach((d,i) => d.classList.toggle('on', i < entry.length)); }
+  const dotsEl = $('auth-dots'), padEl = $('auth-pad'), delKey = padEl.querySelector('[data-k="del"]');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const haptic = p => { if(/Android/i.test(navigator.userAgent)) try{ navigator.vibrate(p); }catch(_){} };   // iPhone: visuals only
+  let shown = 0, failing = false, okGoing = false, failTok = 0;
+  function dots(n = entry.length){
+    dotsEl.querySelectorAll('i').forEach((d,i) => { d.classList.toggle('on', i < n); d.classList.toggle('pop', n > shown && i === n - 1); });
+    shown = n;
+    delKey.setAttribute('aria-disabled', n ? 'false' : 'true');
+    $('auth-count').textContent = n ? 'ใส่แล้ว ' + n + ' จาก 6 หลัก' : '';
+  }
+  function fail(){
+    failing = true; dotsEl.classList.remove('err', 'wait'); void dotsEl.offsetWidth; dotsEl.classList.add('err'); haptic([12,40,12]);
+    const tok = ++failTok; setTimeout(() => { if(tok !== failTok || !failing) return; failing = false; dotsEl.classList.remove('err'); entry = ''; dots(0); }, RM.matches ? 600 : 420);
+  }
+  function okAnim(){
+    if(ov.hidden || $('auth-pin').hidden) return Promise.resolve();
+    okGoing = true; dots(6); dotsEl.classList.remove('wait'); dotsEl.classList.add('ok'); haptic(18);
+    return new Promise(r => setTimeout(() => {
+      if(RM.matches){ r(); return; }
+      ov.classList.add('leaving'); setTimeout(r, 280);
+    }, 360)).then(() => { okGoing = false; dotsEl.classList.remove('ok'); entry = ''; dots(0); });
+  }
+  if(localStorage.getItem('rc-debug')) window.__pinOk = () => { entry = '123456'; dots(); dotsEl.classList.add('ok'); };
+  /* press feel: keycap goes down on pointerdown (one rect read), the digit is committed on click */
+  /* each finger commits its own digit when it lifts (overlapping touches work); click only for keyboard / screen readers */
+  const downs = new Map(), skip = new Map();
+  const release = d => setTimeout(() => { d.k.classList.remove('is-down'); d.k.style.willChange = ''; }, Math.max(0, 90 - (performance.now() - d.t0)));
+  padEl.addEventListener('pointerdown', e => {
+    if(e.button > 0 || padEl.classList.contains('off')) return;
+    const k = e.target.closest('.key'); if(!k) return;
+    const r = k.getBoundingClientRect();
+    k.style.setProperty('--x', (e.clientX - r.left) + 'px'); k.style.setProperty('--y', (e.clientY - r.top) + 'px');
+    k.style.willChange = 'transform'; k.classList.add('is-down'); downs.set(e.pointerId, {k, t0: performance.now(), cancel: false}); haptic(8);
+  });
+  padEl.addEventListener('pointerup', e => {
+    const d = downs.get(e.pointerId); if(!d) return; downs.delete(e.pointerId); release(d);
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    if(d.cancel || !hit || hit.closest('.key') !== d.k) return;
+    skip.set(d.k, (skip.get(d.k) || 0) + 1); setTimeout(() => skip.set(d.k, Math.max(0, (skip.get(d.k) || 0) - 1)), 800);
+    press(d.k.dataset.k);
+  });
+  padEl.addEventListener('pointercancel', e => { const d = downs.get(e.pointerId); if(d){ downs.delete(e.pointerId); release(d); } });
+  padEl.addEventListener('pointerleave', e => { const d = downs.get(e.pointerId); if(d && e.target === d.k && !d.cancel){ d.cancel = true; release(d); } }, true);
   function startPin(mode, title, sub){
-    pinMode = mode; entry = ''; pinFirst = ''; dots();
+    pinMode = mode; entry = ''; pinFirst = ''; failing = false; dotsEl.classList.remove('err', 'wait', 'ok'); padEl.classList.remove('off'); dots(0);
     show('auth-pin', title, sub);
     $('auth-pin-forgot').hidden = !(mode === 'login' || mode === 'unlock');
     $('auth-pin-back').hidden = mode === 'unlock';
@@ -242,21 +285,21 @@
     $('auth-pin-out').hidden = mode !== 'unlock';
   }
   async function pinDone(){
-    const pin = entry; entry = ''; dots();
+    const pin = entry;
     if(pinMode === 'verify'){
       const st = LS.get();
       if(st && (await pinHash(pin, st.salt)) === st.hash){ st.fails = 0; LS.set(st); pinMode = 'setup'; $('auth-title').textContent = 'ตั้ง PIN ใหม่ 6 หลัก'; $('auth-sub').textContent = (pending.username || '') + '@pacedee'; msg(''); return; }
       if(st){ st.fails = (st.fails|0) + 1; LS.set(st); }
-      shake();
+      fail();
       if(!st || st.fails >= MAX_FAILS){ await resetAll('ใส่ PIN ผิด ' + MAX_FAILS + ' ครั้ง เข้าสู่ระบบใหม่อีกครั้ง'); return; }
       msg('PIN ไม่ถูกต้อง เหลืออีก ' + (MAX_FAILS - st.fails) + ' ครั้ง'); return;
     }
     if(pinMode === 'setup'){
-      if(weak(pin)){ msg(ERR.weak_pin); shake(); return; }
+      if(weak(pin)){ msg(ERR.weak_pin); fail(); return; }
       pinFirst = pin; pinMode = 'confirm'; $('auth-title').textContent = 'ใส่ PIN อีกครั้ง'; msg(''); return;
     }
     if(pinMode === 'confirm'){
-      if(pin !== pinFirst){ pinMode = 'setup'; pinFirst = ''; $('auth-title').textContent = pending && pending.change ? 'ตั้ง PIN ใหม่ 6 หลัก' : 'ตั้ง PIN 6 หลัก'; msg('PIN ไม่ตรงกัน ตั้งใหม่อีกครั้ง'); shake(); return; }
+      if(pin !== pinFirst){ pinMode = 'setup'; pinFirst = ''; $('auth-title').textContent = pending && pending.change ? 'ตั้ง PIN ใหม่ 6 หลัก' : 'ตั้ง PIN 6 หลัก'; msg('PIN ไม่ตรงกัน ตั้งใหม่อีกครั้ง'); fail(); return; }
       msg('กำลังบันทึก…');
       const j = pending.kind === 'register'
         ? await api({action:'register', email: pending.email, username: pending.username, pin})
@@ -265,7 +308,7 @@
         const back = pending.kind === 'register' ? 'auth-signup' : (j.error === 'bad_username' || j.error === 'username_taken') ? 'auth-claim' : null;
         if(back) show(back, back === 'auth-signup' ? 'สมัครใช้งาน' : 'ตั้งชื่อผู้ใช้', '');
         else if(j.error === 'expired') loginScreen();
-        else{ pinMode = 'setup'; pinFirst = ''; $('auth-title').textContent = 'ตั้ง PIN 6 หลัก'; shake(); }
+        else{ pinMode = 'setup'; pinFirst = ''; $('auth-title').textContent = 'ตั้ง PIN 6 หลัก'; fail(); }
         msg(errText(j)); return;
       }
       return signedIn(j, pin);
@@ -273,15 +316,15 @@
     if(pinMode === 'login'){
       msg('กำลังตรวจสอบ…');
       const j = await api({action:'login', login: pending.login, pin});
-      if(j.error){ shake(); msg(errText(j)); return; }
+      if(j.error){ if(j.error === 'locked') padEl.classList.add('off'); fail(); msg(errText(j)); return; }
       return signedIn(j, pin);
     }
     /* unlock on this device */
     const st = LS.get();
     if(!st){ await resetAll(); return; }
     msg('กำลังตรวจสอบ…');
-    if((await pinHash(pin, st.salt)) === st.hash){ st.fails = 0; LS.set(st); unlock(); return; }
-    st.fails = (st.fails|0) + 1; LS.set(st); shake();
+    if((await pinHash(pin, st.salt)) === st.hash){ st.fails = 0; LS.set(st); await okAnim(); unlock(); return; }
+    st.fails = (st.fails|0) + 1; LS.set(st); fail();
     if(st.fails >= MAX_FAILS){ await resetAll('ใส่ PIN ผิด ' + MAX_FAILS + ' ครั้ง เข้าสู่ระบบใหม่อีกครั้ง'); return; }
     msg('PIN ไม่ถูกต้อง เหลืออีก ' + (MAX_FAILS - st.fails) + ' ครั้ง');
   }
@@ -291,20 +334,29 @@
     if(error || !data.session){ loginScreen(ERR.server); return; }
     session = data.session;
     await remember(session.user.id, pin, j.username);
-    recSet(null); pending = null; unlock();
+    recSet(null); pending = null; await okAnim(); unlock();
   }
-  function shake(){ const d = $('auth-dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
   function press(k){
-    if(busy) return;
+    if(busy || padEl.classList.contains('off')) return;
+    if(failing){ failing = false; dotsEl.classList.remove('err'); entry = ''; dots(0); }   // typing again right after an error starts a fresh PIN
     if(k === 'del'){ entry = entry.slice(0,-1); dots(); return; }
     if(!/^\d$/.test(k) || entry.length >= 6) return;
     entry += k; dots();
-    if(entry.length === 6){ busy = true; pinDone().finally(() => busy = false); }
+    if(entry.length === 6){ busy = true; dotsEl.classList.add('wait'); ov.classList.add('busy');
+      pinDone().finally(() => { busy = false; dotsEl.classList.remove('wait'); ov.classList.remove('busy'); if(!failing && !okGoing && entry.length === 6){ entry = ''; dots(0); } }); }
   }
-  $('auth-pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(b) press(b.dataset.k); });
-  document.addEventListener('keydown', e => { if(ov.hidden || $('auth-pin').hidden) return; if(/^\d$/.test(e.key)) press(e.key); else if(e.key === 'Backspace') press('del'); });
-  $('auth-pin-forgot').addEventListener('click', () => { $('auth-flogin').value = (LS.get() || {}).username || (pending && pending.login) || ''; show('auth-forgot', 'ลืม PIN', 'ส่งลิงก์ตั้ง PIN ใหม่ไปที่อีเมลของบัญชี'); });
+  $('auth-pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if(!b) return; const n = skip.get(b) || 0; if(n > 0 && e.detail > 0){ skip.set(b, n - 1); return; } press(b.dataset.k); }); // keyboard clicks (detail 0) are never swallowed
+  document.addEventListener('keydown', e => {
+    if(ov.hidden || $('auth-pin').hidden) return;
+    const k = /^\d$/.test(e.key) ? e.key : e.key === 'Backspace' ? 'del' : null; if(!k) return;
+    e.preventDefault(); if(e.repeat) return;
+    press(k);
+    const b = padEl.querySelector('[data-k="' + k + '"]'); b.style.removeProperty('--x'); b.style.removeProperty('--y');
+    b.classList.add('is-down'); setTimeout(() => b.classList.remove('is-down'), 110);
+  });
+  $('auth-pin-forgot').addEventListener('click', () => { padEl.classList.remove('off'); $('auth-flogin').value = (LS.get() || {}).username || (pending && pending.login) || ''; show('auth-forgot', 'ลืม PIN', 'ส่งลิงก์ตั้ง PIN ใหม่ไปที่อีเมลของบัญชี'); });
   $('auth-pin-back').addEventListener('click', () => {
+    padEl.classList.remove('off');
     if(pending && pending.change){ pending = null; hide(); setTimeout(() => $('acct-pin') && $('acct-pin').focus(), 50); return; }
     if(pending && pending.kind === 'set'){ resetAll(); return; }   // recovery: cancel signs out and forgets the link
     pending && pending.kind === 'register' ? show('auth-signup', 'สมัครใช้งาน', '') : loginScreen();

@@ -53,15 +53,6 @@ html.locked body{overflow:hidden}
 #auth .go{width:100%;margin-top:14px;min-height:54px;border:0;border-radius:18px;background:var(--gold);color:var(--on-accent);font-weight:800;font-size:17px;box-shadow:0 4px 0 var(--gold-d)}#auth .go:active{transform:translateY(2px);box-shadow:0 2px 0 var(--gold-d)}
 #auth .link{margin-top:10px;min-height:44px;border:0;background:transparent;color:var(--acc);text-decoration:underline;font-size:15px}
 #auth .link:disabled{color:var(--mute);text-decoration:none}
-#auth-dots{display:flex;justify-content:center;gap:14px;margin:4px 0 18px}
-#auth-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold);transition:background .15s}
-#auth-dots i.on{background:var(--gold)}
-#auth-dots.shake{animation:shk .35s}
-@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-#auth-pad{display:grid;grid-template-columns:repeat(3,56px);gap:14px 30px;justify-content:center;margin:0 auto}
-#auth-pad button{width:56px;height:56px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:24px;font-weight:400;padding:0}
-#auth-pad button:active{background:var(--gold);color:var(--on-accent)}
-#auth-pad .ghost{background:transparent;font-size:16px}
 #auth-msg{min-height:22px;margin-top:12px;font-size:14px;color:var(--coral-ink)}
 #auth-msg.ok{color:var(--ok)}
 #auth .box{max-height:calc(100dvh - 40px);overflow:auto;text-align:left}
@@ -81,7 +72,62 @@ html.locked body{overflow:hidden}
 #auth-pin .row{margin-top:6px}
 #auth .note{margin:14px 0 0;font-size:12px;color:var(--mute)}
 #logout{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;padding:0}#logout svg{width:20px;height:20px}#logout[hidden]{display:none}
-@media (prefers-reduced-motion:reduce){#auth-dots.shake{animation:none}}
+/* ---------- PIN step: full screen, keycaps (spec pin-dirs/spec.md) ---------- */
+#auth{transition:opacity .28s ease,transform .28s ease}#auth.leaving{opacity:0;transform:scale(1.02)}
+#auth.pinmode[hidden]{display:none}
+#auth.pinmode{display:flex;justify-content:center;place-items:initial;overflow:hidden;padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+#auth.pinmode .box{width:min(420px,100%);height:100%;max-height:none;overflow:visible;display:flex;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none;padding:0}
+#auth.pinmode #auth-pin{display:contents}
+#auth.pinmode .brand{order:1;flex-direction:row;gap:10px;margin:auto 0 clamp(10px,2.4dvh,26px);padding-top:clamp(4px,2dvh,24px)}
+#auth.pinmode .brand svg{width:clamp(36px,5.6dvh,48px);height:clamp(36px,5.6dvh,48px);border-radius:28%;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 10px 24px -12px #000}
+#auth.pinmode .brand span{font-size:clamp(15px,2dvh,18px);letter-spacing:.06em;color:#FFC83D}
+#auth.pinmode h2{order:2;margin:0;font-weight:700;font-size:clamp(24px,3.6dvh,32px);line-height:1.15}
+#auth.pinmode .sub{order:3;margin:4px 0 0;min-height:0;font-size:clamp(14px,1.9dvh,16px);color:#A59FCB;max-width:36ch}
+#auth-dots{order:4;display:flex;justify-content:center;gap:clamp(14px,4.2vw,22px);margin:clamp(18px,3.6dvh,36px) 0 0;height:clamp(16px,2.3dvh,20px)}
+#auth-dots i{--d:clamp(14px,2.2dvh,18px);width:var(--d);height:var(--d);border-radius:50%;border:2px solid rgba(255,200,61,.62);transition:background-color .12s,border-color .12s,box-shadow .2s}
+#auth-dots i.on{background:#FFC83D;border-color:#FFC83D;box-shadow:0 0 10px rgba(255,200,61,.45)}
+#auth-dots i.pop{animation:pinpop .17s cubic-bezier(.2,0,0,1)}
+@keyframes pinpop{0%{transform:scale(.45)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+#auth-dots.wait i.on{animation:pinwait .9s ease-in-out infinite alternate}@keyframes pinwait{to{opacity:.45}}
+#auth-dots.err i{background:#FF5D73;border-color:#FF5D73;box-shadow:0 0 10px rgba(255,93,115,.5);animation:none}
+#auth-dots.err{animation:pinshake .36s cubic-bezier(.36,.07,.19,.97)}
+@keyframes pinshake{0%,100%{transform:none}15%{transform:translateX(-12px)}30%{transform:translateX(10px)}45%{transform:translateX(-8px)}60%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+#auth-dots.ok i{background:#3BE3B5;border-color:#3BE3B5;box-shadow:0 0 14px rgba(59,227,181,.7);animation:none;transition-duration:.22s}
+#auth-dots.ok i:nth-child(2){transition-delay:.03s}#auth-dots.ok i:nth-child(3){transition-delay:.06s}#auth-dots.ok i:nth-child(4){transition-delay:.09s}#auth-dots.ok i:nth-child(5){transition-delay:.12s}#auth-dots.ok i:nth-child(6){transition-delay:.15s}
+#auth.pinmode #auth-msg{order:6;min-height:1.4em;margin:clamp(10px,1.8dvh,16px) 0 auto;font-size:clamp(14px,1.9dvh,15px);color:#FF5D73;max-width:32ch}
+#auth.pinmode #auth-msg.ok{color:#3BE3B5}#auth.pinmode.busy #auth-msg{color:#A59FCB}
+#auth-pad{order:7;--kh:clamp(56px,9.6dvh,84px);--gx:clamp(12px,4vw,20px);--gy:clamp(10px,1.7dvh,16px);flex:none;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:var(--kh);gap:var(--gy) var(--gx);width:min(100%,380px);margin:clamp(8px,2dvh,20px) auto 0}
+@supports not (height:1dvh){#auth-pad{--kh:clamp(56px,9.6vh,84px)}}
+#auth-pad .key{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;padding:0;min-height:44px;border:1px solid rgba(255,255,255,.07);border-radius:calc(var(--kh)*.32);color:#F1EEFF;font:300 clamp(28px,4.6dvh,38px)/1 "PTT 45 Pride",sans-serif;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#2E2763,#241E4F);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 3px 0 #0E0B22,0 12px 18px -12px rgba(0,0,0,.7);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.55,.5,1),box-shadow .18s ease-out,background-color .18s,border-color .18s}
+#auth-pad .key::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,200,61,.34),rgba(255,200,61,.10) 38%,transparent 70%);opacity:0;transition:opacity .18s ease-out}
+#auth-pad .key.is-down,#auth-pad .key:active{transform:translateY(2px) scale(.94);border-color:rgba(255,200,61,.34);background:#1C173F;box-shadow:inset 0 2px 8px rgba(0,0,0,.5),0 1px 0 #0E0B22,0 4px 8px -8px rgba(0,0,0,.6);transition:transform .07s cubic-bezier(.2,0,0,1),box-shadow .07s cubic-bezier(.2,0,0,1),background-color .07s,border-color .07s}
+#auth-pad .key.is-down::before,#auth-pad .key:active::before{opacity:1;transition:opacity .05s}
+#auth-pad .key:focus-visible{outline:3px solid #FFC83D;outline-offset:3px}
+#auth-pad .key.ghost{background:none;border-color:transparent;box-shadow:none}
+#auth-pad .key.ghost svg{width:clamp(26px,3.6dvh,32px);height:auto;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#auth-pad .key.ghost.is-down,#auth-pad .key.ghost:active{background:rgba(255,255,255,.06);box-shadow:none;border-color:transparent}
+#auth-pad .key.ghost[aria-disabled="true"]{opacity:.38}
+#auth-pad.off .key{opacity:.4;pointer-events:none}
+#auth.pinmode #auth-pin .row{order:8;flex:none;gap:28px;margin-top:clamp(6px,1.6dvh,16px)}
+#auth.pinmode #auth-pin .link{margin-top:0;padding:0 6px;color:#A99BFF;font-size:clamp(15px,2dvh,16px);text-underline-offset:3px}
+#auth.pinmode #auth-pin .link:focus-visible{outline:3px solid #FFC83D;outline-offset:2px;border-radius:8px}
+#auth.pinmode .note{order:9;flex:none;margin:2px 0 0;color:#A59FCB;max-width:36ch}
+@media (max-height:700px){#auth.pinmode .note,#auth.pinmode .brand span{display:none}}
+@media (max-width:340px){#auth-pad{--gx:10px}#auth.pinmode #auth-pin .row{gap:16px}}
+@media (max-height:520px) and (orientation:landscape){
+ #auth.pinmode .box{width:min(760px,100%);display:grid;grid-template-columns:1fr minmax(260px,330px);grid-template-rows:1fr auto auto auto auto auto 1fr;column-gap:clamp(20px,5vw,56px);align-items:center;justify-items:center}
+ #auth.pinmode .brand{grid-column:1;grid-row:2;margin:0 0 8px;padding:0}#auth.pinmode .brand svg{width:32px;height:32px}
+ #auth.pinmode h2{grid-column:1;grid-row:3}#auth.pinmode .sub{grid-column:1;grid-row:4}#auth-dots{grid-column:1;grid-row:5;margin-top:12px}
+ #auth.pinmode #auth-msg{grid-column:1;grid-row:6;margin:8px 0 0;min-height:1.4em}
+ #auth.pinmode #auth-pin .row{grid-column:1;grid-row:7;align-self:start;margin:4px 0 0}
+ #auth-pad{grid-column:2;grid-row:1 / -1;align-self:center;--kh:clamp(40px,15dvh,58px);--gy:clamp(6px,1.8dvh,10px);--gx:12px;margin:0;width:100%}
+ #auth-pad .key{font-size:clamp(22px,7dvh,30px)}
+ #auth.pinmode .note{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+ #auth-pad .key,#auth-pad .key.is-down,#auth-pad .key:active,#auth-pad .key::before{transition:none!important;transform:none!important}
+ #auth-dots i.pop,#auth-dots.err,#auth-dots.wait i.on{animation:none!important}#auth,#auth.leaving{transition:none;transform:none}
+}
 </style>
 </head>
 <body>
@@ -128,11 +174,12 @@ html.locked body{overflow:hidden}
   </form>
   <div id="auth-pin" hidden>
     <div id="auth-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div id="auth-pad">
-      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
-      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
-      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
-      <span></span><button type="button" data-k="0">0</button><button type="button" class="ghost" data-k="del" aria-label="ลบ">ลบ</button>
+    <p id="auth-count" class="sr" aria-live="polite"></p>
+    <div id="auth-pad" role="group" aria-label="แป้นตัวเลข PIN">
+      <button class="key" type="button" data-k="1">1</button><button class="key" type="button" data-k="2">2</button><button class="key" type="button" data-k="3">3</button>
+      <button class="key" type="button" data-k="4">4</button><button class="key" type="button" data-k="5">5</button><button class="key" type="button" data-k="6">6</button>
+      <button class="key" type="button" data-k="7">7</button><button class="key" type="button" data-k="8">8</button><button class="key" type="button" data-k="9">9</button>
+      <span aria-hidden="true"></span><button class="key" type="button" data-k="0">0</button><button class="key ghost" type="button" data-k="del" aria-label="ลบตัวเลขล่าสุด" aria-disabled="true"><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M10.5 3H28a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H10.5L2 12z"/><path d="M15 8.5l7 7M22 8.5l-7 7"/></svg></button>
     </div>
     <div class="row"><button class="link" id="auth-pin-back" type="button">ย้อนกลับ</button><button class="link" id="auth-pin-forgot" type="button">ลืม PIN</button><button class="link" id="auth-pin-out" type="button" hidden>เปลี่ยนบัญชี</button></div>
   </div>
@@ -796,7 +843,7 @@ a.wpill::after{content:"";position:absolute;inset:-9px -4px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <script src="supabase.js?v=41d8bb734a"></script>
-<script src="standalone.js?v=02e472b85a"></script>
+<script src="standalone.js?v=1660055b65"></script>
 <script>
 {
 const RACE = new Date(2027,0,23,18,30);
