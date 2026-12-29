@@ -499,7 +499,7 @@ h3{font-size:18px;font-weight:600}
 .lead{margin:-4px 0 12px}
 .chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;line-height:1.5;padding:2px 10px 2px 7px;border-radius:999px;color:var(--tc,var(--mute));background:color-mix(in srgb,var(--tf,var(--mute)) 18%,transparent);white-space:nowrap;vertical-align:1px}
 .chip .ic{width:15px;height:15px;vertical-align:0}
-.t-rest{--tc:var(--mute);--tf:var(--lock)}.t-recovery,.t-easy{--tc:var(--mint-ink);--tf:var(--mint)}.t-interval{--tc:var(--coral-ink);--tf:var(--coral)}.t-long,.t-mp{--tc:var(--gold-ink);--tf:var(--gold)}.t-race{--tc:var(--acc);--tf:var(--acc)}
+.t-rest{--tc:var(--mute);--tf:var(--lock)}.t-recovery,.t-easy{--tc:var(--mint-ink);--tf:var(--mint)}.t-interval{--tc:var(--coral-ink);--tf:var(--coral)}.chip.t-interval{--tc:light-dark(var(--coral-ink),#FF9C84)}.t-long,.t-mp{--tc:var(--gold-ink);--tf:var(--gold)}.t-race{--tc:var(--acc);--tf:var(--acc)}
 .tico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--tc,var(--mute));background:color-mix(in srgb,var(--tc,var(--mute)) 14%,transparent)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--r-sm);padding:11px 18px;min-height:46px;font-weight:600;background:var(--btn);color:var(--btnink);text-decoration:none;transition:transform .12s,filter .2s}
 .btn:active{transform:scale(.97)}
@@ -533,7 +533,7 @@ h3{font-size:18px;font-weight:600}
 .lvt small{font-size:12px;color:var(--mute)}
 .strk{flex:none;display:flex;align-items:center;gap:3px;height:48px;min-width:64px;padding:0 14px;border-radius:24px;background:var(--coral) linear-gradient(180deg,#FF8A6A,var(--coral));color:var(--on-accent);box-shadow:0 6px 18px -6px rgba(255,93,115,.7)}.strk b{font-size:22px;font-weight:800}
 .qh{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 6px}.qh h3{margin:0;font-weight:800}.qh span{color:var(--gold-ink);font-weight:800}
-.q{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 2px;border-top:1px solid var(--line);cursor:pointer}.q[aria-disabled]{cursor:default}
+.q{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 2px;border-top:1px solid var(--line);cursor:pointer}.q[aria-disabled]{cursor:default}button[aria-busy=true]{opacity:.6;cursor:progress}
 .q input{position:absolute;opacity:0;width:1px;height:1px}.q i{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--lock);display:grid;place-items:center;color:transparent}.q .ic{width:18px;height:18px;stroke-width:3}
 .q.dn i{background:var(--mint);border-color:var(--mint);color:var(--on-accent)}.q input:focus-visible+i{outline:3px solid var(--acc);outline-offset:2px}
 .q span{flex:1;font-size:15px;line-height:1.35}.q small{display:block;font-size:12px;color:var(--mute)}.q.dn span{color:var(--mute);text-decoration:line-through}.q em{font-style:normal;font-weight:800;color:var(--gold-ink);font-size:14px}
@@ -947,6 +947,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',themePain
 function chromePaint(){const on=scrollY>6;if(on===solid)return;solid=on;$('appbar')?.classList.toggle('solid',on);const m=$('themec'),th=document.documentElement.dataset.theme,dk=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(m)m.content=dk?'#15112E':'#F5F3FF'}
 addEventListener('scroll',chromePaint,{passive:true});chromePaint();
 function toast(m){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
+/* single-flight saves: one write per form until it settles (+350 ms for a late second tap); keyed by form id so a re-render can't reopen it */
+const INF=new Set();
+async function single(id,fn){if(INF.has(id))return;INF.add(id);const mark=on=>{const f=$(id);if(f)f.querySelectorAll('button[type=submit],button:not([type])').forEach(b=>{if(on){b.setAttribute('aria-disabled','true');b.setAttribute('aria-busy','true')}else{b.removeAttribute('aria-disabled');b.removeAttribute('aria-busy')}})};mark(1);try{return await fn()}finally{setTimeout(()=>{INF.delete(id);mark(0)},350)}}
 function confetti(x,y,n=90,D=1400){
   if(calm)return;
   const c=document.createElement('canvas'),g=c.getContext('2d'),dpr=devicePixelRatio||1;
@@ -1420,7 +1423,7 @@ document.addEventListener('click',async e=>{
   const rcd=e.target.closest('[data-rcd]');if(rcd&&$('rcdist')){$('rcdist').value=dnum(+rcd.dataset.rcd);$('rcdist').focus()}
 });
 document.addEventListener('submit',async e=>{
-  if(e.target.id==='racef'){e.preventDefault();saveRace();return}
+  if(e.target.id==='racef'){e.preventDefault();single('racef',saveRace);return}
   const rf=e.target.closest('[data-resf]');if(rf){e.preventDefault();const id=rf.dataset.resf,inp=$('res-'+id),v=(inp?.value||'').trim();
     const race=S.races.find(x=>x.id===id), short=num(race?.distance)<15, pt=v.split(':');
     const twoMS=pt.length===2&&short;
@@ -1679,7 +1682,7 @@ document.addEventListener('click',async e=>{
   if(b.id==='huse'&&heatAdj){$('bandt').value=hms(heatAdj);TL.bandt=hms(heatAdj);saveTL();drawBand();$('bandsec')?.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});toast('ตั้ง Pace band เป็น '+hms(heatAdj));return}
   if(b.id==='bcopy'){const t=bandText();if(!t)return;try{await navigator.clipboard.writeText(t);toast('คัดลอกแล้ว')}catch(err){toast('คัดลอกไม่ได้ในหน้านี้ แคปหน้าจอแทนได้')}}
 });
-document.addEventListener('submit',e=>{if(e.target.id==='chkf'){e.preventDefault();saveCheckin()}if(e.target.id==='heatf'||e.target.id==='bandf')e.preventDefault()});
+document.addEventListener('submit',e=>{if(e.target.id==='chkf'){e.preventDefault();single('chkf',saveCheckin)}if(e.target.id==='heatf'||e.target.id==='bandf')e.preventDefault()});
 document.body.insertAdjacentHTML('beforeend','<a id="fuelpill" class="fpill" href="#tools" hidden><i aria-hidden="true"></i>เจลถัดไป <b class="num">–</b></a>');
 keepAwake();
 
@@ -2056,7 +2059,7 @@ document.addEventListener('change',async e=>{
   try{const d=await photoData(f);await saveProfileDoc({photo:d});toast('อัปเดตรูปโปรไฟล์แล้ว');route(true)}
   catch(err){if(st)st.textContent='ใช้รูปนี้ไม่ได้ ลองรูปอื่น (JPEG หรือ PNG)'}
 });
-document.addEventListener('submit',e=>{if(e.target.id==='pff'){e.preventDefault();savePf()}});
+document.addEventListener('submit',e=>{if(e.target.id==='pff'){e.preventDefault();single('pff',savePf)}});
 
 
 /* ---------- festivals: a themed card on Today + a short effect, once a day ---------- */
@@ -2349,8 +2352,8 @@ document.addEventListener('change',async e=>{
 document.addEventListener('input',e=>{if(e.target.id==='tgt')drawSplits()});
 document.addEventListener('submit',async e=>{
   e.preventDefault();
-  if(e.target.id==='goalf'){saveGoal();return}
-  if(e.target.id==='runf'){
+  if(e.target.id==='goalf'){single('goalf',saveGoal);return}
+  if(e.target.id==='runf')await single('runf',async()=>{
     if(!db)return;
     const r={date:$('rdate').value||today(),type:$('rtype').value,km:num($('rkm').value),time:$('rtime').value.trim(),pace:$('rpace').value.trim(),hr:$('rhr').value.trim(),cad:$('rcad').value.trim(),power:$('rpow').value.trim(),note:$('rnote').value.trim(),analysis:$('ranal').value.trim(),shoe:$('rshoe')?$('rshoe').value:'',created:Date.now()};
     if(!r.km){$('rstat').textContent='ใส่ระยะก่อนบันทึก';return}
@@ -2358,12 +2361,12 @@ document.addEventListener('submit',async e=>{
       const p=planFor(r.date); if(p&&!p.done&&p.type!=='rest')await db.doc('plan/'+r.date).update({done:true});
       if(r.shoe)LS.set('rc-shoe',r.shoe);e.target.reset();$('rdate').value=today();if($('rshoe'))$('rshoe').value=LS.get('rc-shoe','');$('rstat').textContent='บันทึกแล้ว ✓';confetti(innerWidth/2,innerHeight*.6);toast('บันทึกผลแล้ว '+r.km+' กม.')}
     catch(err){$('rstat').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}
-  }
-  if(e.target.id==='vof'){
+  });
+  if(e.target.id==='vof')await single('vof',async()=>{
     if(!db)return; const d=$('vdate').value, v=num($('vval').value);
     if(!d||!v){return}
     try{await db.doc('vo2/'+d).set({date:d,value:v});$('vval').value=''}catch(err){}
-  }
+  });
 });
 
 async function askClaude(){
