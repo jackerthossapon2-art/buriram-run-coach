@@ -942,6 +942,7 @@ const SA=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navi
 document.documentElement.classList.toggle('standalone',SA);
 let solid=null;
 function themePaint(){const m=$('themec'),th=document.documentElement.dataset.theme,dk=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(m)m.content=dk?'#15112E':'#F5F3FF'}
+function coachSlot(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return m<457?'07:40':m<1237?'20:40':'07:40 พรุ่งนี้'}
 function setTheme(v){if(v!=='light'&&v!=='dark')v='auto';LS.set('rc-theme',v==='auto'?null:v);if(v==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;themePaint()}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',themePaint);
 function chromePaint(){const on=scrollY>6;if(on===solid)return;solid=on;$('appbar')?.classList.toggle('solid',on);const m=$('themec'),th=document.documentElement.dataset.theme,dk=th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(m)m.content=dk?'#15112E':'#F5F3FF'}
@@ -1287,7 +1288,7 @@ function vLog(){
   h+=(meShoes().length?'<div><label for="rshoe">'+ic('shoe')+'รองเท้า</label><select id="rshoe"><option value="">ไม่ระบุ</option>'+meShoes().map(x=>'<option value="'+esc(x)+'"'+(x===LS.get('rc-shoe','')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>':'');
   h+='<div><label for="rnote">ความรู้สึก / หมายเหตุ</label><textarea id="rnote" rows="2"></textarea></div>';
   h+='<div><label for="ranal">'+ic('spark')+'คำวิเคราะห์</label><textarea id="ranal" rows="6" placeholder="กด ให้โค้ชอ่านและวิเคราะห์ หรือเว้นว่างไว้"></textarea></div>';
-  h+='<div class="row"><button type="button" class="btn ghost" id="ask"'+(sample?'':' hidden')+'>'+ic('spark')+'ให้โค้ชอ่านและวิเคราะห์</button><button class="btn" type="submit">'+ic('check')+'บันทึก</button></div><div class="status" id="rstat"></div></form></section>';
+  h+='<div class="row"><button type="button" class="btn ghost" id="ask"'+(sample?'':' hidden')+'>'+ic('spark')+'ให้โค้ชอ่านและวิเคราะห์</button><button class="btn" type="submit">'+ic('check')+'บันทึก</button></div>'+(sample?'':'<p class="small" style="margin:8px 0 0">โค้ชจะเขียนคำวิเคราะห์ให้เองทุกวันราว 07:40 และ 20:40</p>')+'<div class="status" id="rstat"></div></form></section>';
   h+='<div id="loghist">'+logHist()+'</div></div>';
   return h;
 }
@@ -2201,7 +2202,8 @@ function vRun(){
   if(Array.isArray(r.splits)&&r.splits.length>1)h+=splitCard(r.splits);
   h+='<section class="card feel"><h3>รู้สึกอย่างไรหลังวิ่ง</h3><div role="group" aria-label="ความรู้สึกหลังวิ่ง">'+FEEL.map((f,i)=>'<button type="button" data-feel="'+(i+1)+'" aria-pressed="'+(num(r.feel)===i+1)+'"><i></i>'+f+'</button>').join('')+'</div></section>';
   const ex=[num(r.cad)&&'Cadence <b>'+esc(num(r.cad))+'</b>',num(r.power)&&'Power <b>'+esc(num(r.power))+' W</b>',r.shoe&&ic('shoe')+esc(r.shoe)].filter(Boolean);
-  if(ex.length||r.note||r.analysis)h+='<section class="card">'+(ex.length?'<p class="afx" style="margin:0">'+ex.map(x=>'<span>'+x+'</span>').join('')+'</p>':'')+(r.note?'<blockquote class="afn">'+esc(r.note)+'</blockquote>':'')+(r.analysis?'<h3 style="margin:14px 0 6px">คำวิเคราะห์จากโค้ช</h3><p class="note" style="margin:0">'+esc(r.analysis)+'</p>':'')+'</section>';
+  const waitA=!r.analysis&&!sample&&r.date&&r.date>=new Date(Date.now()-6*864e5).toLocaleDateString('en-CA');
+  if(ex.length||r.note||r.analysis||waitA)h+='<section class="card">'+(ex.length?'<p class="afx" style="margin:0">'+ex.map(x=>'<span>'+x+'</span>').join('')+'</p>':'')+(r.note?'<blockquote class="afn">'+esc(r.note)+'</blockquote>':'')+(r.analysis?'<h3 style="margin:14px 0 6px">คำวิเคราะห์จากโค้ช</h3><p class="note" style="margin:0">'+esc(r.analysis)+'</p>':'')+(waitA?'<p class="small" style="margin:'+(ex.length||r.note?'12px':'0')+' 0 0">รอโค้ชวิเคราะห์ รอบถัดไปราว '+coachSlot()+'</p>':'')+'</section>';
   return h+'</div>';
 }
 function celeb(){
