@@ -327,6 +327,111 @@ body[data-view=run] #view>:first-child{margin-top:calc(-6px - var(--sat) - var(-
 @keyframes br{0%,100%{transform:scale(.6)}40%{transform:scale(.96)}}@keyframes br2{0%,100%{transform:scale(.74)}40%{transform:scale(1.06)}}
 .breath.on span{font-size:12px;line-height:1.25}
 .af{position:relative}.afti a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}.afti a::after{content:"";position:absolute;inset:0}.afti{margin:4px 0 6px}.afd,.afd summary{position:relative;z-index:1}
+/* one-point entry card "บันทึกวันนี้" */
+.tl{padding:18px;border-radius:22px}
+.tl-wait{min-height:212px}.tl-morning{min-height:300px}
+.tlh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tlh h2{margin:0;font-size:22px;line-height:1.3}
+.tlbadge{flex:none;display:inline-flex;align-items:center;min-height:30px;padding:3px 14px;border-radius:999px;background:var(--gold);color:var(--on-accent);font-size:14px;font-weight:700;white-space:nowrap}
+.tlbadge.ok{background:var(--mint-ink);color:var(--card)}
+.tlsub{margin:6px 0 0}
+.tlb{border-top:1.5px solid var(--line);margin-top:14px;padding-top:14px}
+.tlbh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tlbh h3{margin:0;font-size:18px}
+.tlbr{display:flex;align-items:center;gap:10px}.tlbr .lnk{padding:0 4px}
+.srcb{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:2px 11px 2px 8px;border-radius:999px;background:color-mix(in srgb,var(--mint) 16%,transparent);color:var(--mint-ink);font-size:13px;font-weight:700;white-space:nowrap}
+.srcb .ic{width:15px;height:15px}
+.tlg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tlt{background:var(--soft);border-radius:16px;padding:10px 12px;min-width:0}
+.tlt span{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mute)}
+.tlt span .ic{width:15px;height:15px}
+.tlt b{display:block;font-size:26px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.tlt b small{font-size:13px;font-weight:500;color:var(--mute)}
+.tlt b em{font-style:normal;font-size:14px;font-weight:700;color:var(--mute);margin-left:4px}.tlt b em.up{color:var(--mint-ink)}
+.tlopt{margin:8px 0 0}
+.tlq{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:14px}
+.tlq h4{margin:0;font-size:16px;display:flex;align-items:center;gap:6px}
+.tlq h4 .ic{width:18px;height:18px}
+.tap{font-size:13px;color:var(--gold-ink);white-space:nowrap}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.scale button{min-height:62px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;font-size:12.5px;line-height:1.25;transition:background-color .15s,border-color .15s}
+.scale button b{font-size:20px;line-height:1.1}
+.scale button span{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.scale.feel5 button span{color:var(--ink);font-weight:600}
+.scale button i{width:13px;height:13px;border-radius:50%;background:var(--dc)}
+.scale .d1{--dc:var(--mint)}.scale .d2{--dc:color-mix(in srgb,var(--mint) 50%,var(--gold))}.scale .d3{--dc:var(--gold)}.scale .d4{--dc:color-mix(in srgb,var(--gold) 45%,var(--coral))}.scale .d5{--dc:var(--coral)}
+.scale button[aria-pressed=true]{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.scale button[aria-pressed=true] span{color:var(--ink);font-weight:700}
+.scale[aria-busy=true],.tlsymp[aria-busy=true]{cursor:progress}
+.tlsym{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:15px}
+.tlsym>span{display:flex;align-items:center;gap:6px;min-width:0}
+.tlsym .ic{width:18px;height:18px;color:var(--mint-ink);flex:none}
+.lnk{background:none;border:0;padding:8px 2px;min-height:44px;color:var(--acc);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:5px;flex:none}
+.lnk .ic{width:17px;height:17px}
+.tlsymp{display:grid;gap:8px;margin-top:6px}
+.tlsymp>div{display:flex;flex-wrap:wrap;gap:6px}
+.tlsymp button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;font-size:14px;text-align:left}
+.tlsymp button[aria-pressed=true]{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));font-weight:700}
+.tlv{margin-top:12px}
+.tll{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1.5px solid var(--line);margin-top:12px;padding-top:12px}
+.tll+.tll{margin-top:0;border-top:0;padding-top:4px}
+.tll .ok{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--mint);color:#0B3D2E}
+.tll .ok .ic{width:18px;height:18px}
+.tll b{flex:none}
+.tll .mute{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tll.tlmore{color:var(--mute)}.tll.tlmore>.ic{color:var(--mint-ink);width:20px;height:20px;flex:none}.tll.tlmore>span{flex:1}
+.tlwait{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:14px;border-radius:16px;background:var(--soft)}
+.tlwait>.ic{width:26px;height:26px;color:var(--mint-ink);flex:none;margin-top:2px}
+.tlwait p{margin:4px 0 0}
+.tlact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px!important}
+.trio3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.trio3 div{margin:0;min-width:0}
+.trio3 dd{margin:0;font-size:27px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trio3 dt{font-size:13px;color:var(--mute)}
+.tlx{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;color:var(--mute);font-size:15px}
+.tlx b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tltick{display:flex;align-items:center;gap:8px;min-height:42px;margin-top:12px;padding:6px 14px;border-radius:14px;background:color-mix(in srgb,var(--mint) 13%,transparent);color:var(--mint-ink);font-weight:700;font-size:15px}
+.tltick .ic{width:18px;height:18px;flex:none}.tltick span{flex:1;min-width:0}.tltick b{flex:none}
+.tlrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.shoe{display:inline-flex;align-items:center;gap:6px;min-height:46px;max-width:100%;padding:0 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);min-width:0}
+.shoe .ic{width:18px;height:18px;flex:none}
+.shoe select,.shoe input{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0;min-width:0;max-width:52vw;text-overflow:ellipsis}
+.shoe small{color:var(--mute);font-size:12px;white-space:nowrap}
+.tlnf{display:grid;gap:8px;margin-top:10px}
+.tlnf textarea{width:100%}
+.tlc{display:flex;align-items:center;gap:6px;margin:12px 0 0;font-size:14px;color:var(--mute)}
+.tlc .ic{width:17px;height:17px;color:var(--gold-ink);flex:none}
+/* bottom sheets */
+html.sheet-on{overflow:hidden}
+html.ghost #view,html.ghost nav.tabs{pointer-events:none}
+dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:26px 26px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);box-shadow:0 -10px 40px rgb(21 17 46 / .25)}
+dialog.sheet[open]{animation:shup .24s cubic-bezier(.2,.8,.2,1)}
+dialog.sheet::backdrop{background:rgb(21 17 46 / .45)}
+@keyframes shup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--lock);margin:2px auto 8px}
+.shd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.shd h2{margin:0;font-size:24px}
+.qty{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.qty button{min-height:46px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px}
+.qty{gap:6px!important}
+.qty button[aria-checked=true]{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qgrid label{display:block;font-weight:700;margin-bottom:6px}
+.qin{display:flex;align-items:center;gap:6px;min-height:60px;border-radius:16px;border:1.5px solid var(--line);background:var(--soft);padding:0 14px}
+.qin:focus-within{border:2px solid var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
+.qin input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);padding:0;min-height:56px}
+.qin span{color:var(--mute);font-size:13px;white-space:nowrap}
+#qpace{margin:6px 0 0;min-height:20px}
+.qrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.qd input{max-width:160px}
+.qsave{width:100%;min-height:54px;border:0;border-radius:16px;font-size:18px;font-weight:700;margin-top:6px}
+.qlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;margin:10px 0 0}
+.qlinks a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;color:var(--acc)}
+.qlinks .ic{width:18px;height:18px}
+#chkd form{margin-top:4px}
+.qdup{margin:12px 0 0;padding:12px 14px;border-radius:16px;border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--card))}
+.qdup p{display:flex;align-items:center;gap:8px;margin:0;font-weight:700}.qdup p .ic{width:18px;height:18px;flex:none}
+.qdb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.qdb button{min-height:44px;flex:1 1 140px;border-radius:14px;font-weight:700;border:0}.qdb .btn{border:1.5px solid var(--line)}
 </style>
 <div class="appbar" id="appbar"><div class="abin">
     <a class="brand" href="#today" aria-label="PACEDEE หน้าวันนี้"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="120" fill="#221C47"/><g transform="translate(18 0)"><path d="M182 432V132H250L356 238L250 344H182" fill="none" stroke="#3BE3B5" stroke-width="72" stroke-miterlimit="4"/><path d="M70 132H116" stroke="#FFC83D" stroke-width="28" stroke-linecap="round"/></g></svg><span class="bn"><b>PACEDEE</b></span></a>
@@ -1226,24 +1331,199 @@ function shelf(all){const b=game().badges,L=all?b:[...b.filter(x=>x.on).sort((x,
   return L.map(x=>'<div class="bdg" role="img" aria-label="'+esc(x.n)+(x.on?' ได้เมื่อ '+esc(thd(x.on)):' ยังล็อก '+esc(x.c))+'">'+hexb(x)+(all?'<small>'+(x.on?esc(dm(x.on)):esc(x.c))+'</small>':'')+'</div>').join('')}
 const breathBtn=()=>'<button type="button" class="breath" id="breath" aria-label="เริ่มจับเวลายืดเหยียด 10 นาที"><i></i><i></i><i></i><span>'+ic('recovery')+'<b id="brt">เริ่ม</b></span></button>';
 function nextRaceLine(){const t=today(),r=S.races.filter(x=>x.id!==S.goal?.active&&x.date>=t&&x.date<=addDays(t,14)).sort(byDate)[0];if(!r)return '';const d=Math.round((parse(r.date)-parse(t))/864e5);return '<a class="nextrace" href="#race">'+ic('flag')+'<span>งานถัดไป <b>'+esc(r.name)+'</b></span><em>'+(d===0?'วันนี้':'อีก '+d+' วัน')+' ('+esc(r.priority||'B')+')</em></a>'}
+/* ---------- one-point entry: "บันทึกวันนี้" card, quick-add sheet, check-in edit sheet ---------- */
+// write only the given fields: update when the doc exists, set when it doesn't
+async function merge(path,partial){const ref=db.doc(path),g=await ref.get();if(g.exists)await ref.update(partial);else await ref.set(partial)}
+const hhmm=s=>{if(!s)return '';const d=new Date(typeof s==='number'?s:String(s));return isNaN(d)?'':pad(d.getHours())+':'+pad(d.getMinutes())};
+const hmin=h=>{h=num(h);if(!h)return '';const a=Math.floor(h),m=Math.round((h-a)*60);return m===60?(a+1)+':00':a+':'+pad(m)};
+const isW=x=>!!x&&(x.src==='watch'||x.source==='watch');
+// a real text badge (never icon-only); only on the website, where watch data exists
+function srcBadge(src,t1,t2){if(src!=='watch'||!RCW)return '';return '<span class="srcb">'+ic('watch')+'Apple Watch'+(t1?' '+esc(t1)+(t2&&t2!==t1?'–'+esc(t2):''):'')+'</span>'}
+const SOREW=['สดชื่น','ล้านิด','ตึง','ล้ามาก','ปวด'];
+const RNAME={easy:'วิ่งเบา',recovery:'วิ่งฟื้นตัว',interval:'Interval',long:'วิ่งยาว',mp:'ซ้อมเพซแข่ง',race:'วันแข่ง'};
+const QT={easy:'วิ่งเบา',interval:'Interval',long:'ยาว',recovery:'ฟื้นตัว',mp:'เพซแข่ง',race:'แข่ง'};
+const blankNote=n=>!n||n==='นำเข้าจาก Apple Watch';
+const TLC={top:null,day:'',sym:false,note:'',msg:''};
+function tlRuns(t){return S.runs.filter(r=>r.date===t).sort((a,b)=>String(a.start||'')!==String(b.start||'')?(String(a.start||'')<String(b.start||'')?-1:1):num(a.created)-num(b.created))}
+function tlState(t){
+  const c=S.checkins.find(x=>x.date===t), runs=tlRuns(t), askSore=!!c||!RCW, left=(askSore&&!num(c?.sore)?1:0)+runs.filter(r=>!num(r.feel)).length;
+  const st=runs.length?'run':(c||!RCW)?'morning':'wait';
+  return {c,runs,left,st,done:left===0&&(!!c||runs.length>0)};
+}
+function verdictBox(c,t){
+  const r=readiness({sick:'none',pain:'none',...c},t),cls=['v-go','v-ease','v-rest'][r.lv];
+  return '<div class="verdict tlv '+cls+'"><div class="lamp" aria-hidden="true">'+[2,1,0].map(l=>'<i'+(l===r.lv?' class="on"':'')+'></i>').join('')+'</div><div><b class="vt">'+['ไปวิ่งได้','ไปแบบเบาๆ','พักวันนี้'][r.lv]+'</b><p>'+esc(adviceFor(r.lv,t,c))+'</p>'+(r.why.length?'<ul class="small">'+r.why.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul>':'')+'</div></div>';
+}
+function tlTile(icn,lab,val,unit,extra){return '<div class="tlt"><span>'+ic(icn)+lab+'</span><b class="num">'+(val!==''&&val!=null?esc(val):'–')+(val!==''&&val!=null&&unit?'<small>'+unit+'</small>':'')+(extra||'')+'</b></div>'}
+function tlMorning(c,t,full){
+  c=c||{};const so=num(c.sore),w=isW(c);
+  const v=[...S.vo2].filter(x=>num(x.value)).sort((a,b)=>a.date<b.date?-1:1),lv=v[v.length-1],pv=v[v.length-2];
+  const dv=lv&&pv&&lv.date>=addDays(t,-14)?Math.round((num(lv.value)-num(pv.value))*10)/10:0;
+  let h='<div class="tlb"><div class="tlbh"><h3>เช้านี้</h3><span class="tlbr">'+(w?srcBadge('watch',hhmm(c.watch_at)):'')+(RCW?'<button type="button" class="lnk" data-chk-open data-fk="chk-m" aria-label="แก้ข้อมูลเช้านี้">แก้</button>':'')+'</span></div>';
+  if(RCW)h+='<div class="tlg">'+tlTile('sleep','นอน',hmin(c.sleep),' ชม.')+tlTile('heart','ชีพจรขณะพัก',num(c.rhr)||'',' ครั้ง/นาที')+tlTile('activity','HRV ตอนหลับ',num(c.hrv)||'',' ms')+tlTile('vo2','VO2 Max',lv?num(lv.value):'','',dv?'<em class="'+(dv>0?'up':'')+'">'+(dv>0?'+':'−')+Math.abs(dv)+'</em>':'')+'</div>';
+  else h+='<p class="small mute tlopt">'+(num(c.rhr)||num(c.sleep)?'ชีพจรขณะพัก '+(num(c.rhr)||'–')+' นอน '+(hmin(c.sleep)||'–')+' ชม. ':'ใส่ชีพจรขณะพักกับชั่วโมงนอนได้ถ้ามี ')+'<button type="button" class="lnk" data-chk-open data-fk="chk-opt">'+(num(c.rhr)||num(c.sleep)?'แก้':'ใส่ค่า')+'</button></p>';
+  h+='<div class="tlq"><h4 id="tlsq">'+ic('legs')+'ขาเป็นอย่างไรเช้านี้</h4>'+(so?'':'<span class="tap">แตะ 1 ครั้ง</span>')+'</div>';
+  h+='<div class="scale" role="group" aria-labelledby="tlsq">'+SOREW.map((x,i)=>'<button type="button" data-sore="'+(i+1)+'" data-fk="sore-'+(i+1)+'" aria-pressed="'+(so===i+1)+'" aria-label="'+(i+1)+' '+x+'"><i class="d'+(i+1)+'"></i><b>'+(i+1)+'</b><span>'+x+'</span></button>').join('')+'</div>';
+  const sick=c.sick&&c.sick!=='none',pain=c.pain==='sharp';
+  h+='<div class="tlsym">'+(sick||pain?'<span>'+ic('sick')+'มีอาการ: '+esc([sick&&SICK[c.sick],pain&&PAIN.sharp].filter(Boolean).join(' และ '))+'</span>':'<span>'+ic('check')+'ไม่ป่วย ไม่เจ็บ</span>')+'<button type="button" class="lnk" data-tlsym data-fk="tlsym" aria-expanded="'+TLC.sym+'" aria-controls="tlsymp">'+(sick||pain?'แก้':'มีอาการ')+'</button></div>';
+  if(TLC.sym)h+='<div class="tlsymp" id="tlsymp"><div role="group" aria-label="อาการป่วย">'+Object.entries(SICK).map(([k,x])=>'<button type="button" data-sick="'+k+'" data-fk="sick-'+k+'" aria-pressed="'+((c.sick||'none')===k)+'">'+esc(k==='none'?'ไม่ป่วย':x)+'</button>').join('')+'</div><div role="group" aria-label="อาการเจ็บ">'+Object.entries(PAIN).map(([k,x])=>'<button type="button" data-pain="'+k+'" data-fk="pain-'+k+'" aria-pressed="'+((c.pain||'none')===k)+'">'+esc(k==='none'?'ไม่เจ็บ':x)+'</button>').join('')+'</div></div>';
+  if(so||num(c.rhr)||num(c.sleep)||sick||pain)h+=verdictBox(c,t);
+  return h+'</div>';
+}
+function tlMorningLine(c,cls){
+  const so=num(c.sore),bits=[num(c.sleep)&&'นอน '+hmin(c.sleep),num(c.rhr)&&'ชีพจร '+num(c.rhr),so&&'ขา'+SOREW[so-1]].filter(Boolean);
+  return '<div class="tll'+(cls?' '+cls:'')+'"><span class="ok" aria-hidden="true">'+ic('check')+'</span><b>เช้านี้</b><span class="mute">'+esc(bits.join(' '))+'</span><button type="button" class="lnk" data-chk-open data-fk="chk-edit" aria-label="แก้ข้อมูลเช้านี้">แก้</button></div>';
+}
+function tlRun(r,i,t,tick){
+  const k=TYPES[r.type]?r.type:'easy',sec=runSecs(r),km=num(r.km),pace=sec&&km?paceStr(sec/km):String(r.pace||'–'),hr=num(r.hr),z=zoneOf(hr),f=num(r.feel),p=planFor(t);
+  const shoes=meShoes(),sh=r.shoe||'',last=LS.get('rc-shoe','');
+  let h='<div class="tlb tlr"><div class="tlbh"><h3>'+(i>0?'รอบที่ '+(i+1)+' ':'')+esc(RNAME[k]||'วิ่ง')+'</h3>'+(isW(r)?srcBadge('watch',hhmm(r.start)||hhmm(r.created),hhmm(r.end)):'')+'</div>';
+  h+='<dl class="trio3"><div><dd class="num">'+km.toFixed(2)+'</dd><dt>กม.</dt></div><div><dd class="num">'+(sec?hms(sec):esc(r.time||'–'))+'</dd><dt>เวลา</dt></div><div><dd class="num">'+esc(pace)+'</dd><dt>ต่อ กม.</dt></div></dl>';
+  const ex=[hr&&'ชีพจร <b>'+hr+'</b>'+(z?' Z'+z:''),num(r.cad)&&'Cadence <b>'+num(r.cad)+'</b>',num(r.power)&&'Power <b>'+num(r.power)+'</b> W'].filter(Boolean);
+  if(ex.length)h+='<p class="tlx">'+ex.map(x=>'<span>'+x+'</span>').join('')+'</p>';
+  if(tick&&p)h+='<div class="tltick">'+ic('check')+'<span>ติ๊กแผน'+esc(p.title)+' ให้แล้ว</span><b>+'+(XPT[p.type]||0)+' XP</b></div>';
+  h+='<div class="tlq"><h4 id="tlfq-'+esc(r._id)+'">รู้สึกอย่างไรหลังวิ่ง</h4>'+(f?'':'<span class="tap">แตะ 1 ครั้ง</span>')+'</div>';
+  h+='<div class="scale feel5" role="group" aria-labelledby="tlfq-'+esc(r._id)+'">'+FEEL.map((x,j)=>'<button type="button" data-tf="'+esc(r._id)+'" data-v="'+(j+1)+'" data-fk="tf-'+esc(r._id)+'-'+(j+1)+'" aria-pressed="'+(f===j+1)+'"><i class="d'+(j+1)+'"></i><span>'+x+'</span></button>').join('')+'</div>';
+  const opts=[...new Set([sh,...shoes].filter(Boolean))];
+  h+='<div class="tlrow">'+(opts.length?'<label class="shoe">'+ic('shoe')+'<select data-tlshoe="'+esc(r._id)+'" data-fk="shoe-'+esc(r._id)+'" aria-label="รองเท้าที่ใช้วิ่ง"><option value="">ไม่ระบุรองเท้า</option>'+opts.map(x=>'<option'+(x===sh?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+(sh&&sh===last?'<small>คู่เดิม</small>':'')+'</label>':'<span></span>')
+    +'<button type="button" class="lnk" data-tlnote="'+esc(r._id)+'" data-fk="note-'+esc(r._id)+'" aria-expanded="'+(TLC.note===r._id)+'">'+ic('msg')+(blankNote(r.note)?'เพิ่มโน้ต':'แก้โน้ต')+'</button></div>';
+  if(!blankNote(r.note)&&TLC.note!==r._id)h+='<blockquote class="afn">'+esc(r.note)+'</blockquote>';
+  if(TLC.note===r._id)h+='<form class="tlnf" id="tln-'+esc(r._id)+'" data-id="'+esc(r._id)+'"><label class="sr" for="tlnt">โน้ตของรอบนี้</label><textarea id="tlnt" rows="2" maxlength="400" placeholder="เช่น ขาหนักช่วงท้าย">'+esc(blankNote(r.note)?'':r.note)+'</textarea><button class="btn" type="submit">'+ic('check')+'บันทึกโน้ต</button></form>';
+  if(r.analysis)h+='<p class="tlc"><a href="#run" data-run="'+esc(r._id)+'">'+ic('spark')+'อ่านคำวิเคราะห์จากโค้ช</a></p>';
+  else if(!sample)h+='<p class="tlc">'+ic('spark')+'โค้ชจะอ่านและวิเคราะห์รอบนี้ให้ราว '+esc(coachSlot())+'</p>';
+  return h+'</div>';
+}
+function todayLog(t,s){
+  const {c,runs,left,st,done}=s;
+  let h='<section class="card tl tl-'+(done?'done':st)+'" id="todaylog" aria-labelledby="tlh"><div class="tlh"><h2 id="tlh">บันทึกวันนี้</h2>'+(done?'<span class="tlbadge ok">ครบแล้ว</span>':left?'<span class="tlbadge">เหลือ '+left+' ข้อ</span>':'')+'</div>';
+  if(!done&&st!=='run')h+='<p class="small mute tlsub">'+(RCW?'ข้อมูลจากนาฬิกาเข้ามาเอง ตอบแค่สิ่งที่นาฬิกาวัดไม่ได้':'ตอบสั้นๆ แตะครั้งเดียวบันทึกทันที')+'</p>';
+  // done before any run: keep the morning block (the verdict is the answer); done after a run: one line per block
+  // and nothing collapses or moves while the runner is still tapping: only on the next visit (TLC.top is fixed per visit)
+  if(done&&runs.length&&!TLC.top){
+    if(c)h+=tlMorningLine(c);
+    runs.forEach((r,i)=>{h+='<div class="tll"><span class="ok" aria-hidden="true">'+ic('check')+'</span><b>'+(i>0?'รอบที่ '+(i+1)+' ':'')+esc(RNAME[r.type]||'วิ่ง')+'</b><span class="mute">'+num(r.km).toFixed(2)+' กม. รู้สึก'+esc(FEEL[num(r.feel)-1]||'')+'</span><button type="button" class="lnk" data-run="'+esc(r._id)+'" data-fk="open-'+esc(r._id)+'">ดู</button></div>'});
+    h+='<div class="tll tlmore">'+ic(RCW?'watch':'plus')+'<span>'+(RCW?'นาฬิกาไม่ได้ส่งผลวิ่ง?':'วิ่งอีกรอบ?')+'</span><button type="button" class="lnk" data-qadd data-fk="qadd">เพิ่มเอง</button></div>';
+  }else if(st==='wait'){
+    const on=!W.st||wCon();
+    h+='<div class="tlwait">'+ic('watch')+'<div><b>'+(on?'ยังไม่มีข้อมูลจากนาฬิกา':'ยังไม่ได้เชื่อม Apple Watch')+'</b><p class="small mute">'+(on?'การนอนและชีพจรจะเข้ามาเองหลังตื่นนอน ตอบความล้าขาได้เลยถ้าไม่อยากรอ':'เชื่อมครั้งเดียว แล้วการนอน ชีพจร และผลวิ่งจะเข้ามาเอง')+'</p><p class="tlact"><button type="button" class="btn ghost" data-chk-open data-fk="chk-wait">'+ic('legs')+'กรอกเอง</button>'+(on?'':'<a class="btn ghost" href="#log">'+ic('watch')+'เชื่อม</a>')+'<button type="button" class="lnk" data-qadd data-fk="qadd-w">เพิ่มผลวิ่งเอง</button></p></div></div>';
+  }else{
+    if(st==='morning')h+=tlMorning(c,t,true);
+    else{
+      if(c&&num(c.sore))h+=tlMorningLine(c,'sep');else if(c)h+=tlMorning(c,t,false);
+      const p=planFor(t),pk=num(p?.km),ti=p&&p.done&&p.type!=='rest'?runs.findIndex(r=>!pk||num(r.km)>=.5*pk):-1;
+      runs.forEach((r,i)=>{h+=tlRun(r,i,t,i===ti)});
+    }
+  }
+  return h+'<p class="sr" role="status" id="tlst">'+esc(TLC.msg)+'</p></section>';
+}
+// optimistic: change the local copy and repaint at once (so the card never jumps later), revert on failure
+function tlLocal(col,match,patch){const a=S[col],i=a.findIndex(match),old=i>=0?a[i]:null;S[col]=i>=0?a.map((x,j)=>j===i?{...x,...patch}:x):[...a,patch];route(true);return ()=>{S[col]=old?S[col].map(x=>match(x)?old:x):S[col].filter(x=>!match(x));route(true)}}
+function tlSay(m){TLC.msg=m;const s=$('tlst');if(s)s.textContent=m}
+async function tlCheck(patch,msg){
+  if(!db){toast('ต้องเข้าสู่ระบบก่อนจึงจะบันทึกได้');return}
+  const t=today(),c=S.checkins.find(x=>x.date===t),next={sick:'none',pain:'none',...(c||{}),...patch},r=readiness(next,t);
+  const full={...patch,verdict:['go','ease','rest'][r.lv],...(c?{}:{date:t,sick:next.sick,pain:next.pain,created:Date.now()})};
+  const undo=tlLocal('checkins',x=>x.date===t,c?full:{date:t,...full});
+  try{await merge('checkins/'+t,full);tlSay(msg)}catch(err){undo();tlSay('');toast('บันทึกไม่สำเร็จ ลองอีกครั้ง')}
+}
+async function tlRunPatch(id,patch,msg){
+  if(!db){toast('ต้องเข้าสู่ระบบก่อนจึงจะบันทึกได้');return}
+  const undo=tlLocal('runs',x=>x._id===id,patch);
+  try{await merge('runs/'+id,patch);tlSay(msg)}catch(err){undo();tlSay('');toast('บันทึกไม่สำเร็จ ลองอีกครั้ง')}
+}
+document.addEventListener('click',e=>{
+  const so=e.target.closest('#todaylog [data-sore]');if(so){if(so.getAttribute('aria-pressed')==='true')return;single('tl-sore',()=>tlCheck({sore:+so.dataset.sore,sore_src:'user'},'บันทึกความล้าแล้ว'));return}
+  const sk=e.target.closest('#todaylog [data-sick]');if(sk){single('tl-sym',()=>tlCheck({sick:sk.dataset.sick},'บันทึกอาการแล้ว'));return}
+  const pn=e.target.closest('#todaylog [data-pain]');if(pn){single('tl-sym',()=>tlCheck({pain:pn.dataset.pain},'บันทึกอาการแล้ว'));return}
+  if(e.target.closest('#todaylog [data-tlsym]')){TLC.sym=!TLC.sym;route(true);return}
+  const tf=e.target.closest('#todaylog [data-tf]');if(tf){if(tf.getAttribute('aria-pressed')==='true')return;const id=tf.dataset.tf;single('tl-feel-'+id,()=>tlRunPatch(id,{feel:+tf.dataset.v},'บันทึกความรู้สึกแล้ว'));return}
+  const nt=e.target.closest('#todaylog [data-tlnote]');if(nt){TLC.note=TLC.note===nt.dataset.tlnote?'':nt.dataset.tlnote;route(true);if(TLC.note)$('tlnt')?.focus();return}
+  if(e.target.closest('[data-chk-open]')){openChk();return}
+  if(e.target.closest('[data-qadd]')){openQadd();return}
+  // the centre + opens the quick sheet; #log itself still opens the full page
+  const ta=e.target.closest('nav.tabs a[data-tab="log"]');if(ta&&db&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&location.hash!=='#log'){e.preventDefault();openQadd();return}
+});
+document.addEventListener('change',e=>{const s=e.target.closest('#todaylog [data-tlshoe]');if(!s)return;const id=s.dataset.tlshoe,v=s.value;if(v)LS.set('rc-shoe',v);single('tl-shoe-'+id,()=>tlRunPatch(id,{shoe:v},'บันทึกรองเท้าแล้ว'))});
+document.addEventListener('submit',e=>{const f=e.target.closest('.tlnf');if(!f)return;e.preventDefault();const id=f.dataset.id,v=($('tlnt')?.value||'').trim().slice(0,400);single(f.id,async()=>{TLC.note='';await tlRunPatch(id,{note:v},'บันทึกโน้ตแล้ว')})});
+
+/* sheets: one <dialog> each, outside #view so data refreshes never close them */
+function sheet(id,label){let d=$(id);if(d)return d;d=document.createElement('dialog');d.id=id;d.className='sheet';d.setAttribute('aria-label',label);document.body.appendChild(d);
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-sheet-x]'))d.close()});d.addEventListener('close',()=>{document.documentElement.classList.remove('sheet-on');
+    // a second tap that lands after the sheet closed must not hit the card underneath
+    const H=document.documentElement;H.classList.add('ghost');clearTimeout(H._gt);H._gt=setTimeout(()=>H.classList.remove('ghost'),400);const r=d._ret;d._ret=null;if(r&&r.isConnected)r.focus({preventScroll:true})});return d}
+function showSheet(d){d._ret=document.activeElement;document.documentElement.classList.add('sheet-on');if(!d.open)d.showModal()}
+function openChk(){
+  const d=sheet('chkd','แก้ข้อมูลเช้านี้');d.innerHTML='<div class="grab" aria-hidden="true"></div><div class="shd"><h2>ข้อมูลเช้านี้</h2><button type="button" class="ib" data-sheet-x aria-label="ปิด">✕</button></div>'+vReady(today(),true);
+  showSheet(d);paintVerdict();(d.querySelector('#csore')||d.querySelector('input'))?.focus();
+}
+// a phone number pad has no ":" — accept 52.5 (decimal minutes), 52.30, 52 30, 5230 (m:ss), 1.05.00, 10500 (h:mm:ss); minutes/seconds past 59 are refused
+function qTime(v){
+  v=String(v||'').trim();
+  // one digit after the dot is a decimal minute (52.5 = 52:30); two digits are seconds (52.05 = 52:05)
+  {const m=v.match(/^(\d{1,3})[.,](\d)$/);if(m){const sec=Math.round((+m[1]+ +m[2]/10)*60);return sec>0?{sec,txt:Math.floor(sec/60)+':'+pad(sec%60)}:{bad:1}}}
+  v=v.replace(/[.,\s]+/g,':').replace(/^:+|:+$/g,'');if(!v)return null;
+  if(/^\d+$/.test(v)){const n=v.length;v=n<=2?v+':00':n<=4?v.slice(0,-2)+':'+v.slice(-2):n<=6?v.slice(0,-4)+':'+v.slice(-4,-2)+':'+v.slice(-2):v}
+  const p=v.split(':');if(p.length<2||p.length>3||p.some(x=>!/^\d+$/.test(x)))return {bad:1};
+  const n=p.map(Number),[a,b,c]=n;if(p.length===2?b>=60:(b>=60||c>=60))return {bad:1};
+  const sec=p.length===2?a*60+b:a*3600+b*60+c;return sec>0?{sec,txt:p.length===2?a+':'+pad(b):a+':'+pad(b)+':'+pad(c)}:{bad:1};
+}
+function qPace(){const km=num(String($('qkm')?.value||'').replace(',','.')),t=qTime($('qtime')?.value),o=$('qpace');if(!o)return;
+  o.textContent=t&&t.bad?'อ่านเวลาไม่ได้ ใส่เป็น นาที:วินาที เช่น 52:30':t?t.txt+(km>0?' เพซ '+paceStr(t.sec/km)+' ต่อ กม.':''):'ใส่ระยะกับเวลา แล้วเพซขึ้นเอง'}
+function openQadd(){
+  const t=today(),p=planFor(t),pt=p&&p.type!=='rest'&&QT[p.type]?p.type:'easy',types=[pt,...['easy','interval','long','recovery'].filter(x=>x!==pt)].slice(0,4),last=LS.get('rc-shoe',''),shoes=[...new Set([last,...meShoes()].filter(Boolean))];
+  const d=sheet('qadd','เพิ่มผลวิ่งเอง');
+  let h='<div class="grab" aria-hidden="true"></div><div class="shd"><h2>เพิ่มผลวิ่งเอง</h2><button type="button" class="ib" data-sheet-x aria-label="ปิด">✕</button></div><p class="small mute" style="margin:0 0 14px">'+(RCW?'ใช้เมื่อไม่ได้ใส่นาฬิกา หรือผลไม่เข้า ใส่แค่ระยะกับเวลา ที่เหลือระบบเติมให้':'ใส่แค่ระยะกับเวลา ที่เหลือระบบเติมให้')+'</p>';
+  h+='<form id="qaddf" novalidate><div class="qty" role="radiogroup" aria-label="ประเภทการวิ่ง">'+types.map((k,i)=>'<button type="button" role="radio" data-qt="'+k+'" aria-checked="'+(i===0)+'">'+esc(QT[k])+(i===0&&p&&p.type===k?' (ตามแผน)':'')+'</button>').join('')+'</div>';
+  h+='<div class="qgrid"><div><label for="qkm">ระยะ</label><div class="qin"><input id="qkm" inputmode="decimal" autocomplete="off" placeholder="'+(num(p?.km)?num(p.km).toFixed(2):'5.00')+'"><span>กม.</span></div></div><div><label for="qtime">เวลา</label><div class="qin"><input id="qtime" inputmode="decimal" autocomplete="off" placeholder="45:00" aria-describedby="qpace"><span>นาที:วิ</span></div><p class="small mute" id="qpace" aria-live="polite"></p></div></div>';
+  h+='<div class="qrow">'+(shoes.length?'<label class="shoe">'+ic('shoe')+'<select id="qshoe" aria-label="รองเท้า"><option value="">ไม่ระบุรองเท้า</option>'+shoes.map(x=>'<option'+(x===last?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+(last?'<small>คู่เดิม</small>':'')+'</label>':'')+'<label class="shoe qd">'+ic('clock')+'<input id="qdate" type="date" value="'+t+'" max="'+t+'" aria-label="วันที่วิ่ง"></label></div>';
+  h+='<div class="qdup" id="qdup" role="alert" hidden></div><p class="status" id="qstat" role="status"></p><button class="b1 qsave" type="submit">บันทึกผลวิ่ง</button><p class="qlinks"><a href="#log" data-qfull="rimg">'+ic('camera')+'แนบภาพหน้าจอแทน</a><a href="#log" data-qfull="rkm">'+ic('log')+'กรอกละเอียด</a></p></form>';
+  d.innerHTML=h;showSheet(d);qPace();$('qkm').focus();
+}
+document.addEventListener('input',e=>{if(e.target.closest('#qaddf')){qPace();const w=$('qdup');if(w&&!w.hidden){w.hidden=true;w.innerHTML=''}}});
+document.addEventListener('click',e=>{
+  const q=e.target.closest('#qaddf [data-qt]');if(q){q.parentElement.querySelectorAll('[data-qt]').forEach(b=>b.setAttribute('aria-checked',String(b===q)));return}
+  const qo=e.target.closest('#qaddf [data-qopen]');if(qo){LS.set('rc-run-open',qo.dataset.qopen);$('qadd').close();capOff?.();location.hash==='#run'?route(true):location.hash='#run';return}
+  if(e.target.closest('#qaddf [data-qforce]')){single('qaddf',()=>saveQadd(true));return}
+  const f=e.target.closest('[data-qfull]');if(f){const id=f.dataset.qfull;$('qadd')?.close();setTimeout(()=>{const x=$(id);if(x){x.scrollIntoView({block:'center'});x.focus({preventScroll:true})}},120)}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='qaddf')return;e.preventDefault();single('qaddf',saveQadd)});
+async function saveQadd(force){
+  const st=$('qstat');if(!db){st.textContent='ต้องเข้าสู่ระบบก่อนจึงจะบันทึกได้';return}
+  const km=num(String($('qkm').value).replace(',','.')),qt=qTime($('qtime').value),sec=qt&&!qt.bad?qt.sec:0,date=isYmd($('qdate').value)&&$('qdate').value<=today()?$('qdate').value:today();
+  if(!(km>=0.2&&km<=120)){st.textContent='ใส่ระยะเป็นกิโลเมตร เช่น 8 หรือ 8.25';$('qkm').focus();return}
+  if(!(sec>=60&&sec<=86400)){st.textContent='ใส่เวลาเป็น นาที:วินาที เช่น 52:30 หรือ 1:05:00';$('qtime').focus();return}
+  // the same run is probably already here (from the watch, or saved before): offer to open it instead of a second row
+  const dup=!force&&S.runs.filter(r=>r.date===date&&!r.deleted&&num(r.km)&&Math.abs(num(r.km)-km)<=.15*km).sort((a,b)=>Math.abs(num(a.km)-km)-Math.abs(num(b.km)-km))[0];
+  if(dup){st.textContent='';const w=$('qdup');w.hidden=false;w.innerHTML='<p>'+ic('watch')+'มีผลวิ่ง '+num(dup.km).toFixed(2)+' กม. '+(isW(dup)?'จาก Apple Watch แล้ว':'บันทึกไว้แล้ว')+'</p><div class="qdb"><button type="button" class="b1" data-qopen="'+esc(dup._id)+'">เปิดผลวิ่งนั้น</button><button type="button" class="btn ghost" data-qforce>บันทึกเป็นอีกรอบ</button></div>';w.querySelector('[data-qopen]').focus();return}
+  const ty=$('qaddf').querySelector('[data-qt][aria-checked=true]')?.dataset.qt||'easy',shoe=$('qshoe')?.value||'',created=Date.now();
+  const r={date,type:ty,km:Math.round(km*100)/100,time:hms(sec),pace:paceStr(sec/km),shoe,source:'manual',created};
+  st.textContent='กำลังบันทึก…';
+  try{
+    await db.doc('runs/'+date+'-m'+created).set(r);
+    const p=planFor(date),pk=num(p?.km);if(p&&!p.done&&p.type!=='rest'&&(!pk||km>=.5*pk))await merge('plan/'+date,{done:true});
+    if(shoe)LS.set('rc-shoe',shoe);$('qadd').close();toast('บันทึกผลแล้ว '+r.km+' กม.');if(!calm)confetti(innerWidth/2,innerHeight*.6);
+  }catch(err){st.textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}
+}
+
 function vToday(){
   const t=today(), p=planFor(t), m=monday(t), e=addDays(m,6);
   const planned=sumKm(S.plan.filter(x=>x.date>=m&&x.date<=e)), done=sumKm(runsIn(m,e));
   const next=S.plan.filter(x=>x.date>t).sort((a,b)=>a.date<b.date?-1:1).slice(0,3);
   const notes=[...S.notes].filter(n=>n&&typeof n==='object').sort((a,b)=>(b.date||'')!==(a.date||'')?((b.date||'')<(a.date||'')?-1:1):num(b.created||b.updated)-num(a.created||a.updated)).slice(0,8);
-  let h='<div class="stack-v">'+gameHead()+(RCW?'':'<a class="nextrace" href="'+SITE+'" target="_blank" rel="noopener">'+ic('flag')+'<span>ข้อมูลล่าสุดและผลจาก Apple Watch อยู่บน<b> เว็บ PACEDEE</b></span><em>เปิด</em></a>')+festCard()+nextRaceLine();
+  const tls=tlState(t);if(TLC.day!==t||TLC.top===null){if(TLC.day!==t){TLC.sym=false;TLC.note='';TLC.msg=''}TLC.day=t;TLC.top=!tls.done}
+  const tlc=todayLog(t,tls);
+  let h='<div class="stack-v">'+(TLC.top?tlc:'')+gameHead()+(RCW?'':'<a class="nextrace" href="'+SITE+'" target="_blank" rel="noopener">'+ic('flag')+'<span>ข้อมูลล่าสุดและผลจาก Apple Watch อยู่บน<b> เว็บ PACEDEE</b></span><em>เปิด</em></a>')+festCard()+nextRaceLine();
   const rest=!p||p.type==='rest', tm=planFor(addDays(t,1));
   h+=miniMap()+(daysTo()<0?'<p class="small" style="margin:0"><a href="#race" data-goal-open>ตั้งเป้าหมายถัดไป</a></p>':'')+missionCard();
   h+='<section class="card hero-card'+(p?' t-'+esc(p.type):'')+'">'+(p?'<span class="wm" aria-hidden="true">'+tic(p.type)+'</span>':'')+'<div class="tch"><span>วันนี้ '+esc(thd(t))+'</span>'+(p?chip(p.type):'')+watchPill()+'</div>';
   if(p){
     h+=(num(p.km)?'<div class="hk"><div class="knum num">'+esc(p.km)+'<small>กม.</small></div></div>':'')+'<div class="tcb"><div><h2 class="today-title">'+esc(p.title)+'</h2><p>'+esc(p.detail)+(rest&&tm?'<br>พรุ่งนี้ '+esc(tm.title):'')+'</p></div>'+(p.type==='rest'?breathBtn():'')+'</div>';
     if(p.pace||p.hr)h+='<div class="kv">'+(p.pace?'<div><span>เพซเป้า</span><b>'+esc(p.pace)+'</b></div>':'')+(p.hr?'<div><span>ชีพจร</span><b>'+esc(p.hr)+'</b></div>':'')+'</div>';
-    h+='<div class="row" style="margin-top:16px"><button class="btn '+(p.done?'done':'')+'" data-done="'+esc(p.date)+'">'+ic('check')+(p.done?'ซ้อมแล้ว':'ทำเครื่องหมายว่าซ้อมแล้ว')+'</button><a class="btn ghost" href="#log">'+ic('spark')+'บันทึกผล / ให้โค้ชวิเคราะห์</a>'+(['long','mp','race'].includes(p.type)?'<a class="btn ghost" href="#tools">'+ic('gel')+'ตัวจับเวลาเจล</a>':'')+'</div>';
+    h+='<div class="row" style="margin-top:16px">'+(RCW&&num(W.st?.import_count??W.st?.count)>0?'':'<button class="btn '+(p.done?'done':'')+'" data-done="'+esc(p.date)+'">'+ic('check')+(p.done?'ซ้อมแล้ว':'ทำเครื่องหมายว่าซ้อมแล้ว')+'</button>')+'<a class="btn ghost" href="#log">'+ic('spark')+'บันทึกผล / ให้โค้ชวิเคราะห์</a>'+(['long','mp','race'].includes(p.type)?'<a class="btn ghost" href="#tools">'+ic('gel')+'ตัวจับเวลาเจล</a>':'')+'</div>';
     if(p.note)h+='<p class="small mute" style="margin:12px 0 0">โน้ต: '+esc(p.note)+'</p>';
   }else h+='<h2 class="today-title">ไม่มีแผนสำหรับวันนี้</h2><p class="mute" style="margin:0">'+(S.plan.length?'นอกช่วงแผนซ้อม':'ยังไม่มีข้อมูลแผน')+'</p>';
-  h+=lastRun(t)+'</section>';
+  h+=lastRun(t)+'</section>'+(TLC.top?'':tlc);
   h+='<a class="shelf" href="#profile" aria-label="เหรียญรางวัล '+game().badges.filter(b=>b.on).length+' จาก 12 ดูทั้งหมด">'+shelf()+'</a>'+coachCard(notes,t);
-  h+=vReady(t);
   h+=feedCard(t);
   h+='<section class="card">'+hd('plan',esc(phaseOf(t)))+'<div class="wbig"><b class="num">'+done+'</b><span>/ '+planned+' กม. ที่วางแผนไว้</span></div><div class="bar"><i style="width:'+(planned?Math.min(100,done/planned*100):0)+'%"></i></div>'+weekStrip(m,t)+'<p class="small mute" style="margin:10px 0 0">ระยะที่บันทึกแล้วเทียบกับแผนของสัปดาห์ (จันทร์–อาทิตย์)</p></section>';
   h+=zonesCard(p);
@@ -1460,7 +1740,7 @@ function vVo2(){
   let h='<div class="stack-v"><section class="card">'+hd('vo2','VO2 Max','เป้าระดับ "สูง" อายุ 35 ≈ 52','h2');
   h+='<div class="kv"><div><span>ล่าสุด</span><b>'+(last?esc(last.value):'–')+'</b></div><div><span>เริ่มต้น</span><b>'+(pts[0]?esc(pts[0].value):'–')+'</b></div><div><span>ห่างจากเป้า</span><b>'+(last?(Math.round((52-last.value)*10)/10):'–')+'</b></div></div>';
   h+='<svg id="vo2svg" role="img" aria-label="กราฟ VO2 Max"></svg></section>';
-  h+='<section class="card">'+hd('interval','เพิ่มค่า VO2 Max')+'<form id="vof" class="grid2" style="align-items:end"><div><label for="vdate">วันที่</label><input id="vdate" type="date" value="'+today()+'"></div><div><label for="vval">ค่า</label><input id="vval" inputmode="decimal" placeholder="48.6"></div><div><button class="btn" type="submit" style="width:100%">'+ic('check')+'เพิ่ม</button></div></form><p class="small mute">ค่าจาก Apple Watch อัปเดตจากการวิ่งกลางแจ้งที่บันทึกด้วยแอป Workout</p></section></div>';
+  h+=vo2W()?'<section class="card"><details class="fold" id="vofd"><summary>'+ic('chev')+'แก้ค่า VO2 Max</summary>'+'<form id="vof" class="grid2" style="align-items:end"><div><label for="vdate">วันที่</label><input id="vdate" type="date" value="'+today()+'"></div><div><label for="vval">ค่า</label><input id="vval" inputmode="decimal" placeholder="48.6"></div><div><button class="btn" type="submit" style="width:100%">'+ic('check')+'เพิ่ม</button></div></form></details></section></div>':'<section class="card">'+hd('interval','เพิ่มค่า VO2 Max')+'<form id="vof" class="grid2" style="align-items:end"><div><label for="vdate">วันที่</label><input id="vdate" type="date" value="'+today()+'"></div><div><label for="vval">ค่า</label><input id="vval" inputmode="decimal" placeholder="48.6"></div><div><button class="btn" type="submit" style="width:100%">'+ic('check')+'เพิ่ม</button></div></form><p class="small mute">ค่าจาก Apple Watch อัปเดตจากการวิ่งกลางแจ้งที่บันทึกด้วยแอป Workout</p></section></div>';
   return h;
 }
 function drawVo2(){
@@ -1495,12 +1775,14 @@ const SORE=['1 สดชื่น ไม่ล้า','2 ล้านิดห�
 const SICK={none:'ไม่มี',head:'แค่น้ำมูก คัดจมูก เจ็บคอเล็กน้อย',fever:'มีไข้ ไอลงอก ปวดเมื่อยทั้งตัว ท้องเสียหรืออาเจียน'};
 const PAIN={none:'ไม่มี',sharp:'เจ็บจุดเดียว เจ็บแปลบ หรือเดินกะเผลก'};
 const HARD=['interval','long','mp','race'];
-function rhrBase(date){const v=S.checkins.filter(c=>c.date<date&&c.date>=addDays(date,-21)&&num(c.rhr)).map(c=>num(c.rhr));return v.length>=5?Math.round(median(v)):0}
+// the baseline compares one source only: the watch's Resting HR or the runner's own morning count
+const rsrc=x=>x==='resting_hr'?'w':'m';
+function rhrBase(date,src){const k=rsrc(src),v=S.checkins.filter(c=>c.date<date&&c.date>=addDays(date,-21)&&num(c.rhr)&&rsrc(c.rhr_src)===k).map(c=>num(c.rhr));return v.length>=5?Math.round(median(v)):0}
 function readiness(c,date){
   const why=[];let lv=0;const up=(l,m)=>{lv=Math.max(lv,l);why.push(m)};
   if(c.sick==='fever')up(2,'มีไข้หรืออาการใต้คอ (ไอลงอก ปวดเมื่อยทั้งตัว ท้องเสีย อาเจียน)');else if(c.sick==='head')up(1,'มีอาการหวัดเหนือคอ');
   if(c.pain==='sharp')up(2,'มีจุดเจ็บที่อาจเป็นการบาดเจ็บ');
-  const base=rhrBase(date), r=num(c.rhr);
+  const base=rhrBase(date,c.rhr_src), r=num(c.rhr);
   if(r&&base){const d=r-base;if(d>=10)up(2,'ชีพจรขณะพักสูงกว่าค่าฐาน '+d+' ครั้ง/นาที');else if(d>=6)up(1,'ชีพจรขณะพักสูงกว่าค่าฐาน '+d+' ครั้ง/นาที')}
   const sl=num(c.sleep);if(sl&&sl<5.5)up(1,'นอนน้อย ('+sl+' ชม.)');
   const so=num(c.sore);if(so>=5)up(2,'ขาปวดมาก');else if(so===4)up(1,'ขาล้ามาก');
@@ -1530,26 +1812,31 @@ function rhrSpark(){
   const v=pts.map(p=>num(p.rhr)), lo=Math.min(...v)-2, hi=Math.max(...v)+2, W=300, H=44, x=i=>6+i*(W-12)/(pts.length-1), y=n=>4+(hi-n)/(hi-lo)*(H-8);
   return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="ชีพจรขณะพัก '+pts.length+' วันล่าสุด"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="'+pts.map((p,i)=>x(i).toFixed(1)+','+y(num(p.rhr)).toFixed(1)).join(' ')+'"/></svg><div class="row small mute" style="justify-content:space-between"><span>'+esc(thd(pts[0].date))+' '+v[0]+'</span><span>ชีพจรขณะพัก '+pts.length+' วัน</span><span>'+esc(thd(pts[pts.length-1].date))+' '+v[v.length-1]+'</span></div>';
 }
-function vReady(t){
+function vReady(t,sh){
   const c=S.checkins.find(x=>x.date===t)||{};
   const opt=(o,sel)=>Object.entries(o).map(([k,v])=>'<option value="'+k+'"'+(k===(sel||'none')?' selected':'')+'>'+esc(v)+'</option>').join('');
-  let h='<section class="card">'+hd('today','วันนี้ไปวิ่งได้ไหม?',c.date?'เช็คอินแล้ววันนี้':'เช็คอินตอนตื่น 30 วินาที');
+  let h=sh?'':'<section class="card">'+hd('today','วันนี้ไปวิ่งได้ไหม?',c.date?'เช็คอินแล้ววันนี้':'เช็คอินตอนตื่น 30 วินาที');
   h+='<form id="chkf"><div class="grid3"><div><label for="crhr">'+ic('heart')+'ชีพจรขณะพักตอนตื่น</label><input id="crhr" inputmode="numeric" placeholder="เช่น 55" value="'+esc(c.rhr??'')+'"></div>';
   h+='<div><label for="csleep">'+ic('sleep')+'นอนกี่ชั่วโมง</label><input id="csleep" inputmode="decimal" placeholder="เช่น 7" value="'+esc(c.sleep??'')+'"></div>';
   h+='<div><label for="csore">'+ic('legs')+'ความล้าของขา</label><select id="csore"><option value="">เลือก</option>'+SORE.map((s,i)=>'<option value="'+(i+1)+'"'+(num(c.sore)===i+1?' selected':'')+'>'+s+'</option>').join('')+'</select></div>';
   h+='<div><label for="csick">'+ic('sick')+'อาการป่วย</label><select id="csick">'+opt(SICK,c.sick)+'</select></div><div><label for="cpain">'+ic('pain')+'อาการเจ็บ</label><select id="cpain">'+opt(PAIN,c.pain)+'</select></div></div>';
   h+='<div id="verdict" aria-live="polite"></div><div class="row" style="margin-top:12px"><button class="btn" type="submit">'+ic('check')+(c.date?'บันทึกค่าใหม่':'บันทึกเช็คอิน')+'</button><span class="status" id="cstat" role="status" style="margin:0"></span></div></form>';
-  h+=rhrSpark()+'</section>';
+  h+=rhrSpark()+(sh?'':'</section>');
   return h;
 }
 async function saveCheckin(){
   const st=$('cstat');if(!db){st.textContent='ต้องเข้าสู่ระบบก่อนจึงจะบันทึกได้';return}
-  const t=today(), c=readForm(), r=readiness(c,t);
-  if(!num(c.rhr)&&!num(c.sleep)){st.textContent='ใส่ชีพจรขณะพักหรือชั่วโมงนอนอย่างน้อย 1 ค่า';return}
+  const t=today(), c=readForm(), cur=S.checkins.find(x=>x.date===t)||{};
+  if(!num(c.rhr)&&!num(c.sleep)&&!num(c.sore)){st.textContent='ใส่ความล้าขา ชีพจรขณะพัก หรือชั่วโมงนอนอย่างน้อย 1 ค่า';return}
   if(num(c.rhr)&&(num(c.rhr)<30||num(c.rhr)>120)){st.textContent='ชีพจรขณะพักควรอยู่ระหว่าง 30–120 ตรวจค่าอีกครั้ง';return}
   if(num(c.sleep)&&(num(c.sleep)<0||num(c.sleep)>16)){st.textContent='ชั่วโมงนอนควรอยู่ระหว่าง 0–16';return}
-  const doc={date:t,rhr:num(c.rhr)||'',sleep:num(c.sleep)||'',sore:num(c.sore)||'',sick:c.sick,pain:c.pain,verdict:['go','ease','rest'][r.lv],created:Date.now()};
-  try{await db.doc('checkins/'+t).set(doc);toast(['พร้อมลุย! ซ้อมตามแผนได้','วันนี้ไปเบาๆ นะ','พักให้เต็มที่ พรุ่งนี้มาใหม่'][r.lv])}
+  // merge, never a whole-doc set: watch fields (hrv, stages, src) stay; a value the runner changes is marked as theirs
+  const patch={sore:num(c.sore)||'',sick:c.sick,pain:c.pain};
+  if(num(c.sore)&&num(c.sore)!==num(cur.sore))patch.sore_src='user';
+  for(const f of ['rhr','sleep']){const v=num(c[f])||'';if(String(v)!==String(num(cur[f])||'')){patch[f]=v;patch[f+'_src']='user'}}
+  const r=readiness({...cur,...c,...patch},t);patch.verdict=['go','ease','rest'][r.lv];
+  if(!cur.date)Object.assign(patch,{date:t,created:Date.now()});
+  try{await merge('checkins/'+t,patch);$('chkd')?.close();toast(['พร้อมลุย! ซ้อมตามแผนได้','วันนี้ไปเบาๆ นะ','พักให้เต็มที่ พรุ่งนี้มาใหม่'][r.lv])}
   catch(err){if($('cstat'))$('cstat').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}
 }
 
@@ -1893,8 +2180,9 @@ const mePhoto=()=>{const p=S.profile?.photo;return typeof p==='string'&&PHOTO_RE
 function paintMe(){const b=$('meav');if(!b)return;const p=mePhoto();b.innerHTML=p?'<img src="'+esc(p)+'" alt="">':meInit();const a=$('mebtn');if(a)/^#(profile|vo2)$/.test(location.hash)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 function meAge(){const b=S.profile?.birthday;if(isYmd(b)){const t=today();return +t.slice(0,4)-+b.slice(0,4)-(t.slice(5)<b.slice(5)?1:0)}const y=num(S.profile?.birthYear);return y?new Date().getFullYear()-y:num(S.profile?.age)||0}
 function meHrMax(){const m=num(S.profile?.hrMax);if(m)return m;const z=String(S.profile?.zones||'').match(/max\s*(\d{3})/i);if(z)return +z[1];const a=meAge();return a?Math.round(208-.7*a):0}
+const vo2W=()=>S.vo2.some(v=>v&&v.src==='watch'&&v.date>=addDays(today(),-14));
 const meShoes=()=>String(S.profile?.shoes||'').split(/,|\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,12);
-function meRest(){const b=rhrBase(today());if(b)return {v:b,src:'ค่ากลางจากเช็คอิน 3 สัปดาห์'};const c=[...S.checkins].filter(x=>num(x.rhr)).sort((a,b)=>a.date<b.date?1:-1)[0];return c?{v:num(c.rhr),src:'เช็คอินล่าสุด '+thd(c.date)}:null}
+function meRest(){const b=rhrBase(today(),[...S.checkins].filter(x=>num(x.rhr)).sort((a,b)=>a.date<b.date?1:-1)[0]?.rhr_src);if(b)return {v:b,src:'ค่ากลางจากเช็คอิน 3 สัปดาห์'};const c=[...S.checkins].filter(x=>num(x.rhr)).sort((a,b)=>a.date<b.date?1:-1)[0];return c?{v:num(c.rhr),src:'เช็คอินล่าสุด '+thd(c.date)}:null}
 function runSecs(r){const p=String(r.time||'').trim().split(':').map(Number);if(p.some(x=>!isFinite(x)||x<0))return 0;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:0}
 const PBD=[['k5',5,'5 กม.'],['k10',10,'10 กม.'],['half',21.0975,'ฮาล์ฟ'],['full',42.195,'ฟูล']];
 function pbSecs(v){const p=String(v||'').trim().split(':').map(Number);if(!v||p.some(x=>!isFinite(x)||x<0||x%1))return 0;if(p.length===3&&(p[1]>59||p[2]>59))return 0;if(p.length===2&&p[1]>59)return 0;const t=p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:0;return t>=600&&t<=8*3600?t:0}
@@ -1923,7 +2211,7 @@ function vProfile(){
   h+='<section class="card">'+hd('trophy','เหรียญรางวัล',game().badges.filter(b=>b.on).length+' จาก 12 เหรียญ ได้จากการทำตามแผน ไม่ใช่ระยะหรือความเร็ว')+'<div class="shelf all">'+shelf(1)+'</div></section>';
   // VO2 (moved here from its own tab)
   h+='<section class="card">'+hd('vo2','VO2 Max',(v?'ล่าสุด '+esc(v.value)+' ':'')+'เป้าระดับ "สูง" ≈ 52')+'<svg id="vo2svg" role="img" aria-label="กราฟ VO2 Max"></svg>';
-  h+='<form id="vof" class="grid2" style="align-items:end;margin-top:10px"><div><label for="vdate">วันที่</label><input id="vdate" type="date" value="'+today()+'"></div><div><label for="vval">ค่า VO2 Max ใหม่</label><input id="vval" inputmode="decimal" placeholder="เช่น 47.5"></div><div><button class="btn" type="submit">'+ic('check')+'เพิ่มค่า</button></div></form></section>';
+  h+=(vo2W()?'<details class="fold" id="vofd2" style="margin-top:10px"><summary>'+ic('chev')+'แก้ค่า VO2 Max</summary>':'')+'<form id="vof" class="grid2" style="align-items:end;margin-top:10px"><div><label for="vdate">วันที่</label><input id="vdate" type="date" value="'+today()+'"></div><div><label for="vval">ค่า VO2 Max ใหม่</label><input id="vval" inputmode="decimal" placeholder="เช่น 47.5"></div><div><button class="btn" type="submit">'+ic('check')+'เพิ่มค่า</button></div></form>'+(vo2W()?'</details>':'')+'</section>';
   // edit form
   const sx=P.sex||'';
   h+='<section class="card"><details class="pfe" id="pfedit"><summary>'+ic('user')+'แก้ไขโปรไฟล์</summary><form id="pff" class="stack-v" style="margin-top:8px"><div class="grid2">';
@@ -2299,6 +2587,8 @@ function route(force){
   RS.fresh=false;
   const opened=name===cur?[...document.querySelectorAll('#view details[id]')].map(d=>[d.id,d.open]):[];
   const sl=name===cur?$('stories')?.scrollLeft||0:0;
+  if(name!==cur)TLC.top=null;
+  const fk=document.activeElement?.closest?.('#view [data-fk]')?.dataset.fk;
   let html;
   if(!S.loaded&&name!=='tools')html=(name==='race'?raceSeg('race'):'')+(S.err?'<p class="mute">'+esc(S.err)+'</p>':skel(name));
   else html=VIEWS[name]();
@@ -2308,6 +2598,7 @@ function route(force){
   if((S.loaded||S.err)&&!window.__pdReady)pdReady();
   for(const [id,v] of Object.entries(keep)){const e=$(id);if(e&&!(e.type==='file'))e.value=v}
   for(const [id,o] of opened){const d=$(id);if(d&&id!=='wdet')d.open=o}
+  if(fk&&name===cur){const fe=document.querySelector('#view [data-fk="'+CSS.escape(fk)+'"]');if(fe)fe.focus({preventScroll:true})}
   if($('stories')){if(sl)$('stories').scrollLeft=sl;storySync($('stories'))}
   if(cur==='log'&&name!=='log'&&W.key){W.key='';W.open=null}
   const prevView=cur;
