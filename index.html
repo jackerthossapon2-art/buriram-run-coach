@@ -364,7 +364,7 @@ body[data-view=run] #view>:first-child{margin-top:calc(-6px - var(--sat) - var(-
 .stmsg{margin:4px 0 10px;font-weight:700;color:var(--coral-ink);line-height:1.5}.stalt{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}.stalt .btn{justify-content:center;min-height:48px}
 .stext{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.stext .grow{flex:1 1 200px}.stext .btn{min-height:44px}
 .hrc .hrr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.hrc .hrr:first-of-type{border-top:0}.hrc .hrr .grow{flex:1;min-width:0}.hrc .hrr b{display:block;font-size:15px}.hrc .hrr span:not(.htag){font-size:13.5px;color:var(--mute)}
-.hrc .hrl{margin:-4px 0 6px}.hrc .hrz{display:block}.zbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px;background:var(--soft)}.zbar i{display:block;height:100%}.zleg{margin:0;color:var(--mute)}
+.hrc .hrl{margin:-4px 0 6px}.hrc .hrz{display:block}.hzbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px;background:var(--soft)}.hzbar i{display:block;height:100%}.zleg{margin:0;color:var(--mute)}
 .htag{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft)}.htag.ok{color:var(--mint-ink)}.htag.mid{color:var(--gold-ink)}.htag.hi{color:var(--coral-ink)}
 .tlins{display:flex;gap:6px;align-items:flex-start;margin:8px 0 0;font-size:14px;color:var(--ink)}.tlins .ic{width:16px;height:16px;flex:none;margin-top:2px;color:var(--acc)}
 .vswap{margin-top:10px;min-height:44px}.vfoot{margin:6px 0 0}
@@ -3227,7 +3227,7 @@ function hrCard(r,M){
     h+='<div class="hrr"><div class="grow"><b>ชีพจรไหล '+M.dec+'%</b><span>'+(M.blk?'ช่วง กม. '+M.blk.from_km+'–'+M.blk.to_km+' ':'')+'เพซเท่าเดิม ชีพจรขึ้นเท่าไร</span></div><span class="htag'+(tag==='ทนดี'?' ok':tag==='ไหลบ้าง'?' mid':' hi')+'">'+tag+'</span></div>'}
   const zp=zonePct(M);
   if(zp.length){const lab=zp.map(x=>'โซน '+x.z+' '+x.p+'%').join(' ');
-    h+='<div class="hrr hrz"><b>เวลาในแต่ละโซน</b><div class="zbar" role="img" aria-label="'+esc(lab)+'">'+zp.map(x=>'<i class="zc'+x.z+'" style="width:'+x.p+'%;background:var(--zc)"></i>').join('')+'</div><p class="small zleg">'+esc(lab)+'</p></div>'}
+    h+='<div class="hrr hrz"><b>เวลาในแต่ละโซน</b><div class="hzbar" role="img" aria-label="'+esc(lab)+'">'+zp.map(x=>'<i class="zc'+x.z+'" style="width:'+x.p+'%;background:var(--zc)"></i>').join('')+'</div><p class="small zleg">'+esc(lab)+'</p></div>'}
   return h+'</section>';
 }
 const SPL={LX:44,W:340};
