@@ -255,6 +255,8 @@ html.locked main{height:0;overflow:hidden;contain:paint}
 .bn b{font-weight:800;font-size:19px;letter-spacing:.03em;color:var(--gold-ink)}
 .bn span{font-size:11px;font-weight:600;letter-spacing:.08em;opacity:.62;text-transform:uppercase}
 .cdchip{min-width:124px;justify-content:center;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px 0 10px;border-radius:999px;background:var(--gr);color:var(--grink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums;position:relative}
+/* hidden until the first countdown: the placeholder never paints, so the icon never moves */
+.cdchip:not(.ready){visibility:hidden}
 .cdchip::after{content:"";position:absolute;inset:-4px -2px}
 .cdchip .ic{width:16px;height:16px;color:var(--coral);vertical-align:0}
 .cdchip.post{background:var(--btn);color:var(--btnink)}.cdchip.post .ic{color:inherit}
@@ -366,6 +368,15 @@ body[data-view=run] #view>:first-child{margin-top:calc(-6px - var(--sat) - var(-
 .htag{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft)}.htag.ok{color:var(--mint-ink)}.htag.mid{color:var(--gold-ink)}.htag.hi{color:var(--coral-ink)}
 .tlins{display:flex;gap:6px;align-items:flex-start;margin:8px 0 0;font-size:14px;color:var(--ink)}.tlins .ic{width:16px;height:16px;flex:none;margin-top:2px;color:var(--acc)}
 .vswap{margin-top:10px;min-height:44px}.vfoot{margin:6px 0 0}
+.prbig{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.prbig>b{font-size:34px;font-weight:800;line-height:1.1}.prbig span{color:var(--mute);font-size:14px}.prbig span b{color:var(--ink);font-size:16px}
+.prt{position:relative;height:44px;margin:12px 4px 4px;border-radius:8px}.prt::before{content:"";position:absolute;left:0;right:0;top:12px;height:10px;border-radius:5px;background:var(--soft)}
+.prt .prb{position:absolute;top:12px;height:10px;border-radius:5px;background:color-mix(in srgb,var(--acc) 55%,transparent)}.prt .prm{position:absolute;top:8px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:var(--acc)}
+.prt .prg{position:absolute;top:4px;width:2px;height:26px;margin-left:-1px;background:var(--gold-ink)}.prt .prg em{position:absolute;top:26px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:12px;font-weight:700;color:var(--gold-ink)}
+.prt .pra,.prt .prz{position:absolute;top:30px;font-size:11.5px;color:var(--mute)}.prt .pra{left:0}.prt .prz{right:0}
+.prs{margin:10px 0 0;font-weight:700;color:var(--gold-ink)}.prs.ok{color:var(--mint-ink)}.prh{margin:12px 0 4px;font-size:14px}.prr{list-style:none;margin:0;padding:0}.prr li{display:flex;gap:10px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.prr li b{flex:none}
+.tpl{list-style:none;margin:0;padding:0}.tpr em.htag{font-style:normal}.tpr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.tpr:first-child{border-top:0}.tpr .grow{flex:1;min-width:0}.tpr b{display:block}.tpr span{font-size:13.5px;color:var(--mute)}
+.tsp{width:96px;height:28px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.8}.tsp .tsh{fill:color-mix(in srgb,var(--acc) 14%,transparent);stroke:none}.tleg{display:flex;align-items:center;gap:6px;margin:6px 0 0;color:var(--mute)}.tsw{display:inline-block;width:14px;height:10px;border-radius:2px;background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid var(--line)}
+.tlrw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:14px}.tlrw .ic{width:16px;height:16px;color:var(--acc);flex:none}.tlrw span{flex:1 1 180px}
 .tlopt{margin:8px 0 0}.tlopt .lnk,.stl .lnk{min-width:44px;justify-content:center}
 .tlq{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:14px}
 .tlq h4{margin:0;font-size:16px;display:flex;align-items:center;gap:6px}
@@ -1238,7 +1249,7 @@ function syncGoal(){
 function countdown(){
   syncGoal();
   const days=daysTo(), post=days<0;
-  const ch=$('cdchip'),ct=$('cdct');if(ct)ct.textContent=days>0?'บอส '+days+' วัน':(days===0?'วันแข่ง':'จบแล้ว ตั้งเป้าใหม่');
+  const ch=$('cdchip'),ct=$('cdct');if(ct)ct.textContent=days>0?'บอส '+days+' วัน':(days===0?'วันแข่ง':'จบแล้ว ตั้งเป้าใหม่');if(ch&&!ch.classList.contains('ready'))ch.classList.add('ready');
   if(ch){ch.classList.toggle('post',post);ch.setAttribute('aria-label',days>0?'อีก '+days+' วันถึง '+G.name:post?'จบ '+G.name+' แล้ว ตั้งเป้าหมายถัดไป':'วันนี้วันแข่ง '+G.name)}
 }
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1635,6 +1646,7 @@ function tlMorning(c,t,full){
   h+='<div class="tlsym">'+(sick||pain?'<span>'+ic('sick')+'มีอาการ: '+esc([sick&&SICK[c.sick],pain&&PAIN.sharp].filter(Boolean).join(' และ '))+'</span>':'<span>'+ic('check')+'ไม่ป่วย ไม่เจ็บ</span>')+'<button type="button" class="lnk" data-tlsym data-fk="tlsym" aria-expanded="'+TLC.sym+'" aria-controls="tlsymp">'+(sick||pain?'แก้':'มีอาการ')+'</button></div>';
   if(TLC.sym)h+='<div class="tlsymp" id="tlsymp"><div role="group" aria-label="อาการป่วย">'+Object.entries(SICK).map(([k,x])=>'<button type="button" data-sick="'+k+'" data-fk="sick-'+k+'" aria-pressed="'+((c.sick||'none')===k)+'">'+esc(k==='none'?'ไม่ป่วย':x)+'</button>').join('')+'</div><div role="group" aria-label="อาการเจ็บ">'+Object.entries(PAIN).map(([k,x])=>'<button type="button" data-pain="'+k+'" data-fk="pain-'+k+'" aria-pressed="'+((c.pain||'none')===k)+'">'+esc(k==='none'?'ไม่เจ็บ':x)+'</button>').join('')+'</div></div>';
   if(so||num(c.rhr)||num(c.sleep)||sick||pain)h+=verdictBox(c,t);
+  h+=raceWeekLine(t);
   return h+'</div>';
 }
 function tlMorningLine(c,cls){
@@ -2201,7 +2213,7 @@ async function saveGoal(){
   st.classList.remove('bad');
   if(!db){st.textContent='ต้องเข้าสู่ระบบก่อนจึงจะบันทึกได้';return}
   const v=r.v, cur=S.races.find(x=>x.id===S.goal?.active), fresh=!cur||daysTo()<0;
-  const race={...(fresh?{priority:'A',created:Date.now()}:cur),id:fresh?raceId(v.date):cur.id,auto:false,name:v.name,date:v.date,start:v.start.padStart(5,'0'),distance:v.distance,target:v.target,mp:v.mp||'',updated:Date.now()};
+  const race={...(fresh?{priority:'A',created:Date.now()}:cur),id:fresh?raceId(v.date):cur.id,auto:false,name:v.name,date:v.date,start:v.start.padStart(5,'0'),distance:v.distance,target:v.target,mp:v.mp||'',plan:planOf(v.target,cur?.plan||(S.goal?.active===cur?.id?S.goal?.plan:''),cur?.plan?cur.target:S.goal?.target),updated:Date.now()};
   try{st.textContent='กำลังบันทึก…';await db.doc('races/'+race.id).set(race);await setMain(race);st.textContent='บันทึกแล้ว ✓';toast('ตั้งเป้าหมาย '+v.name+' แล้ว');document.activeElement?.blur?.()}
   catch(err){st.textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}
 }
@@ -2209,7 +2221,9 @@ async function saveGoal(){
 const raceId=d=>'r-'+d+'-'+Date.now().toString(36);
 const PRI={A:'หลัก',B:'ซ้อม',C:'สนุก'};
 const byDate=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.priority||'C')<(b.priority||'C')?-1:1;
-const raceFields=r=>({name:r.name,date:r.date,start:r.start,distance:r.distance,target:r.target||'',...(r.mp?{mp:r.mp}:{})});
+const raceFields=r=>({name:r.name,date:r.date,start:r.start,distance:r.distance,target:r.target||'',...(r.mp?{mp:r.mp}:{}),...(tOne(r.plan)?{plan:String(r.plan).trim()}:{})});
+// one target: a plan the runner kept for the same range, else the middle of the range rounded to the minute (goalFrom's rule)
+const planOf=(target,old,oldTarget)=>{const tr=tgtRange(target);if(!tr)return '';return tOne(old)&&oldTarget===target?String(old).trim():hms(Math.round((tr[0]+tr[1])/120)*60)};
 async function setMain(r){
   const same=S.goal?.active===r.id&&S.goal?.date===r.date;
   if(!same){TL.bandt='';TL.htgt='';saveTL()}
@@ -2283,7 +2297,7 @@ async function saveRace(){
   if(r.err){st.textContent=r.err;st.classList.add('bad');$(r.f)?.focus();return}
   if(!db){st.textContent='ต้องเข้าสู่ระบบก่อนจึงจะบันทึกได้';return}
   if(!cur&&S.races.filter(x=>x.date>=today()).length>=20){st.textContent='มีงานที่ยังไม่ถึงครบ 20 งานแล้ว';return}
-  const v=r.v, race={...(cur||{created:Date.now()}),id:cur?cur.id:raceId(v.date),name:v.name,date:v.date,start:v.start.padStart(5,'0'),distance:v.distance,target:v.target,mp:v.mp||'',priority:$('rcpri').value||'B',updated:Date.now()};
+  const v=r.v, race={...(cur||{created:Date.now()}),id:cur?cur.id:raceId(v.date),name:v.name,date:v.date,start:v.start.padStart(5,'0'),distance:v.distance,target:v.target,mp:v.mp||'',plan:planOf(v.target,cur?.plan||(cur&&S.goal?.active===cur.id?S.goal?.plan:''),cur?.plan?cur.target:S.goal?.target),priority:$('rcpri').value||'B',updated:Date.now()};
   try{st.textContent='กำลังบันทึก…';await db.doc('races/'+race.id).set(race);if(race.id===S.goal?.active)await setMain(race);RS.edit='';RS.fresh=true;toast((cur?'แก้ไข ':'เพิ่ม ')+race.name+' แล้ว');route(true)}
   catch(err){st.textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}
 }
@@ -2307,7 +2321,7 @@ document.addEventListener('submit',async e=>{
 function raceSeg(a){return '<nav class="seg rseg" aria-label="ส่วนของวันแข่ง"><a href="#race" data-seg="race"'+(a==='race'?' aria-current="page"':'')+'>แผนแข่ง</a><a href="#tools" data-seg="tools"'+(a==='tools'?' aria-current="page"':'')+'>เครื่องมือ</a></nav>'}
 function vRace(){
   const r=raceDoc();
-  let h='<div class="stack-v">'+raceSeg('race')+goalCard()+(db&&S.loaded?racesCard():'')+'<section class="card">'+hd('flag','แผนวันแข่ง',null,'h2')+'<p class="mute lead">'+esc(G.name)+' '+esc(G.thd)+' ปล่อยตัว '+esc(G.start)+'</p>';
+  let h='<div class="stack-v">'+raceSeg('race')+goalCard()+predictCard()+taperCard()+(db&&S.loaded?racesCard():'')+'<section class="card">'+hd('flag','แผนวันแข่ง',null,'h2')+'<p class="mute lead">'+esc(G.name)+' '+esc(G.thd)+' ปล่อยตัว '+esc(G.start)+'</p>';
   {const T=tsec(G.plan);h+='<div class="kv"><div><span>เวลาเป้า</span><b>'+esc(G.plan)+'</b></div><div><span>ครึ่งทาง</span><b>'+hms(T/2)+'</b><small class="mute" style="display:block;font-size:12px">'+clockAt(T/2)+' น.</small></div><div><span>เส้นชัย</span><b>'+clockAt(T)+' น.</b></div></div>'}
   if(r?.segments){
     h+='<div class="scroll" style="margin:6px -4px 0;padding:0 4px"><svg id="course" role="img" aria-label="แผนภาพเส้นทาง 0–'+esc(G.dnum)+' กม. ช่วงเพซ เพดานชีพจร จุดกินเจล และครึ่งทาง"></svg></div><p class="small mute" id="coursecap" style="margin:0"></p>';
@@ -3335,10 +3349,75 @@ let wantVo2=false, navd=false;
 // race cues follow the Bangkok calendar day (the race is in Thailand), whatever the phone's time zone; today() is unchanged
 const bkkDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
 const bkkDR=()=>G.date&&isYmd(G.date)?Math.round((parse(G.date)-parse(bkkDay()))/864e5):NaN;
-function raceTabHref(){const sub=LS.get('rc-racesub','');const pick=LS.get('rc-racesub-day','');return '#'+(bkkDR()===0&&pick!==today()?'tools':(sub==='tools'?'tools':'race'))}
+/* ---------- phase 2: race-time prediction (meta/predict from the coach), taper and sleep (from check-ins) ---------- */
+const hmS=s=>{const m=Math.round(s/60);return Math.floor(m/60)+':'+pad(m%60)};
+const qualRace=()=>S.races.some(r=>r.result&&tsec(r.result.time)&&num(r.distance)>=9.9&&num(r.distance)<=21.2&&r.date<=today()&&r.date>=addDays(today(),-70));
+function predictCard(){
+  if(!cueOn()||daysTo()<0)return '';
+  const P=S.predict,ok=P&&P.v>=1&&!P.cold&&num(P.mid_s)&&P.goal_date===G.date&&Math.abs(num(P.D)-G.D)<.1;
+  let h='<section class="card prc" id="predc">'+hd('clock','คาดการณ์เวลาแข่ง',ok?'โค้ชอัปเดต '+esc(thd(P.asof))+' ทุกวันอาทิตย์':null);
+  if(!ok){
+    h+='<p class="mute" style="margin:0">'+(qualRace()||(P&&!P.cold)?'โค้ชจะคาดการณ์ให้วันอาทิตย์นี้ จากผลแข่งล่าสุด อากาศวันแข่ง และ Long Run':'ยังคาดการณ์ไม่ได้ ต้องมีผลแข่ง 10–21 กม. ภายใน 10 สัปดาห์')+'</p>';
+    return h+'</section>';
+  }
+  const lo=num(P.lo_s),hi=num(P.hi_s),mid=num(P.mid_s),T=tsec(G.plan);
+  // the status always uses today's target (the runner may have changed it since Sunday)
+  const st=!T?'':T<lo?'เป้าเร็วกว่าช่วงคาดการณ์ ลองเป้า '+hmS(mid):T>hi?'ช้ากว่าที่ทำได้ เร่งได้ในครึ่งหลัง':'เป้า '+G.plan+' อยู่ในช่วง ใช้เพซแข่ง '+(G.mp&&G.tr&&T>=G.tr[0]&&T<=G.tr[1]?normPace(G.mp):paceStr(T/G.D))+' ตามแผนเดิม';
+  const a=Math.floor(Math.min(lo,T||lo)/1200)*1200,b0=Math.ceil(Math.max(hi,T||hi)/1200)*1200,b=Math.max(b0,a+2400),x=v=>((v-a)/(b-a)*100).toFixed(2)+'%';
+  const lab='ช่วงคาดการณ์ '+hmS(lo)+'–'+hmS(hi)+' ค่ากลาง '+hmS(mid)+(T?' เป้า '+hmS(T):'');
+  h+='<div class="prbig"><b class="num">'+hmS(lo)+'–'+hmS(hi)+'</b><span>ค่ากลาง <b class="num">'+hmS(mid)+'</b></span></div>';
+  h+='<div class="prt" role="img" aria-label="'+esc(lab)+'"><i class="prb" style="left:'+x(lo)+';width:calc('+x(hi)+' - '+x(lo)+')"></i><i class="prm" style="left:'+x(mid)+'"></i>'
+    +(T?'<i class="prg" style="left:'+x(T)+'"><em>เป้า '+hmS(T)+'</em></i>':'')+'<span class="pra">'+hmS(a)+'</span><span class="prz">'+hmS(b)+'</span></div>';
+  if(st)h+='<p class="prs'+(T>=lo&&T<=hi?' ok':'')+'">'+esc(st)+'</p>';
+  if(Array.isArray(P.rows)&&P.rows.length)h+='<h4 class="prh">มาจากอะไร</h4><ul class="prr">'+P.rows.slice(0,8).map(r=>'<li><span>'+esc(r.label)+'</span><b class="num">'+esc(r.value)+'</b></li>').join('')+'</ul>';
+  return h+'<p class="small mute" style="margin:10px 0 0">ช่วงคาดการณ์ ไม่ใช่คำสัญญา VO2 Max จากนาฬิกาใช้ดูแนวโน้มเท่านั้น ไม่ได้ใช้คำนวณเวลา</p></section>';
+}
+// taper: from the plan's taper phase (else D-14); before = median of the 21 days before it, now = mean of the last 7 days
+function taperStart(){const p=PHASES.find(x=>/Taper|ลดระยะ/.test(String(x[3])+String(x[2]))&&x[0]<=G.date);return p?p[0]:addDays(G.date,-14)}
+function sleep7(t){const v=[];for(let i=6;i>=0;i--){const c=S.checkins.find(x=>x.date===addDays(t,-i));if(num(c?.sleep))v.push(num(c.sleep))}return v.length>=4?v.reduce((a,b)=>a+b,0)/v.length:0}
+function taperStat(t,f,kind){
+  // one kind of reading only (the latest one's: watch Resting HR vs a morning count, day-average HRV vs sleep HRV)
+  const ts=taperStart(),last=[...S.checkins].filter(c=>num(c[f])).sort((x,y)=>x.date<y.date?-1:1).pop();if(!last)return {cold:true};
+  const src=f==='hrv'?(c=>hsrc(c)===hsrc(last)):(c=>rsrc(c.rhr_src)===rsrc(last.rhr_src));
+  const pre=S.checkins.filter(c=>c.date<ts&&c.date>=addDays(ts,-21)&&num(c[f])&&src(c)).map(c=>num(c[f]));
+  const now=S.checkins.filter(c=>c.date<=t&&c.date>=addDays(t,-6)&&num(c[f])&&src(c)).map(c=>num(c[f]));
+  if(pre.length<7||now.length<3)return {cold:true};
+  return {pre:median(pre),now:now.reduce((a,b)=>a+b,0)/now.length};
+}
+function spark(f,t){
+  const ts=taperStart(),d0=addDays(t,-20),pts=[];for(let i=0;i<21;i++){const d=addDays(d0,i),c=S.checkins.find(x=>x.date===d);pts.push([d,num(c?.[f])])}
+  const v=pts.filter(p=>p[1]).map(p=>p[1]);if(v.length<2)return '';
+  const lo=Math.min(...v),hi=Math.max(...v),W=120,H=28,X=i=>2+i*(W-4)/20,Y=x=>H-3-(x-lo)/((hi-lo)||1)*(H-6),k=pts.findIndex(p=>p[0]>=ts);
+  return '<svg class="tsp" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+(k>=0?'<rect x="'+X(k).toFixed(1)+'" y="0" width="'+(W-X(k)).toFixed(1)+'" height="'+H+'" class="tsh"/>':'')
+    +'<polyline points="'+pts.map((p,i)=>p[1]?X(i).toFixed(1)+','+Y(p[1]).toFixed(1):'').filter(Boolean).join(' ')+'"/></svg>';
+}
+function taperCard(){
+  const d=daysTo();if(!cueOn()||d<0||d>14)return '';
+  const t=today(),R=taperStat(t,'rhr'),V=taperStat(t,'hrv'),s7=sleep7(t),cold='<span class="mute">ต้องมีข้อมูลก่อนเทเปอร์อย่างน้อย 7 วัน</span>';
+  const row=(lab,f,body,tag,cls)=>'<li class="tpr"><div class="grow"><b>'+lab+'</b><span>'+body+'</span></div>'+spark(f,t)+(tag?'<em class="htag'+(cls?' '+cls:'')+'">'+tag+'</em>':'')+'</li>';
+  let h='<section class="card tpc" id="taperc">'+hd('recovery','ความพร้อมช่วงเทเปอร์','เทเปอร์เริ่ม '+thd(taperStart()));
+  h+='<ul class="tpl">';
+  if(R.cold)h+=row('ชีพจรขณะพัก','rhr',cold);
+  else{const dd=r1(R.now-R.pre);h+=row('ชีพจรขณะพัก','rhr','7 วัน เฉลี่ย '+R.now.toFixed(1)+' ก่อนเทเปอร์ '+R.pre,dd<=-1?'ลดลง ฟื้นตัวดี':dd>=3?'สูงขึ้น':'ทรงตัว',dd<=-1?'ok':dd>=3?'hi':'')}
+  if(V.cold)h+=row('HRV','hrv',cold);
+  else{const pc=(V.now-V.pre)/V.pre*100;h+=row('HRV','hrv','7 วัน เฉลี่ย '+Math.round(V.now)+' ก่อนเทเปอร์ '+Math.round(V.pre),pc>=5?'สูงขึ้น':pc<=-10?'ต่ำลง':'ทรงตัว',pc>=5?'ok':pc<=-10?'hi':'')}
+  if(!s7)h+=row('นอน','sleep','<span class="mute">ยังมีข้อมูลการนอนไม่ถึง 4 คืน</span>');
+  else{const sh=8-s7;h+=row('นอน','sleep','7 คืน เฉลี่ย '+s7.toFixed(1)+' ชม. เป้าสัปดาห์แข่ง 8 ชม.',sh>.5?'ขาด '+sh.toFixed(1)+' ชม./คืน':'พอ',sh>.5?'mid':'ok')}
+  h+='</ul><p class="small tleg"><i class="tsw" aria-hidden="true"></i>พื้นเข้ม = ช่วงเทเปอร์ (21 วันล่าสุด)</p>';
+  if(!R.cold&&R.now-R.pre>=3)h+='<p class="small">ชีพจรขณะพักสูงขึ้นช่วงเทเปอร์ มีอาการป่วยไหม <button type="button" class="lnk" data-chk-open>บอกอาการ</button></p>';
+  h+='<p class="small mute" style="margin:8px 0 0">สองคืนก่อนแข่ง ('+esc(thd(addDays(G.date,-2)))+' และ '+esc(thd(addDays(G.date,-1)))+') สำคัญที่สุด ปล่อยตัว '+esc(G.start)+' งีบกลางวัน 20–30 นาทีได้</p>';
+  return h+'</section>';
+}
+// Today, race week only: one line at the end of the morning block
+function raceWeekLine(t){const d=daysTo();if(!cueOn()||d<1||d>7)return '';const s7=sleep7(t);if(!s7)return '';
+  return '<p class="tlrw">'+ic('sleep')+'<span>สัปดาห์แข่ง นอนเฉลี่ย '+s7.toFixed(1)+' ชม. คืนนี้ขอ 8 ชม.</span><a class="lnk" href="#race">ดูความพร้อม</a></p>'}
+// race cues follow a goal the runner set (or, without meta/goal, a race doc on the goal date)
+function cueOn(){return S.goal?!isAuto(S.goal):S.races.some(r=>r.date===G.date)}
+function raceTabHref(){const sub=LS.get('rc-racesub','');const pick=LS.get('rc-racesub-day','');return '#'+(bkkDR()===0&&cueOn()&&pick!==today()?'tools':(sub==='tools'?'tools':'race'))}
 // something on the pre-race list is for today: the last 2 days, a timeline item dated today ("20 ม.ค."), or gear still unchecked the day before
 function preDue(dR){
   if(dR===1||dR===2)return true;
+  {const s7=sleep7(today());if(s7&&s7<7.5)return true}   // more than half an hour short of 8 h a night this week
   const d=parse(bkkDay()),tag=d.getDate()+' '+MON[d.getMonth()],R=raceDoc();
   if((R?.before||[]).some(x=>String(x).includes(tag)))return true;
   return dR===1&&Array.isArray(R?.gear)&&R.gear.some((g,i)=>!S.gear[i]);
@@ -3350,7 +3429,7 @@ function paintNav(){
   const setT=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v},setH=(e,v)=>{if(e&&e.hidden!==v)e.hidden=v};
   setH(td,!(n>0));setT($('tdsr'),n>0?' มี '+n+' ข้อรอตอบ':'');
   const rt=$('tab-race');if(!rt)return;{const h=raceTabHref();if(rt.getAttribute('href')!==h)rt.setAttribute('href',h)}
-  const dR=bkkDR(),on=S.goal&&!isAuto(S.goal)&&isFinite(dR),rw=on&&dR>=1&&dR<=7,rd=on&&dR===0,gd=rw&&preDue(dR);
+  const dR=bkkDR(),on=cueOn()&&isFinite(dR),rw=on&&dR>=1&&dR<=7,rd=on&&dR===0,gd=rw&&preDue(dR);
   if(rt.classList.contains('rw')!==!!rw)rt.classList.toggle('rw',!!rw);if(rt.classList.contains('rd')!==!!rd)rt.classList.toggle('rd',!!rd);
   setH(rt.querySelector('.gdot'),!gd);
   setT($('rtlab'),rd?'แข่งวันนี้':'วันแข่ง');
@@ -3516,7 +3595,7 @@ const timer=setTimeout(()=>{if(!S.loaded&&!window.__waitLogin){S.err='โหล�
   // the feed never holds up the app (or its loading/error states): the news strip keeps a fixed slot and fills in when it comes
   try{db.collection('feed').onSnapshot(s=>{S.feed=s.docs.map(d=>({id:d.id,...(d.data()||{})}));S.feedOk=true;routeSoon()},()=>{S.feed=[];S.feedOk=false;routeSoon()})}catch(e){S.feed=[];S.feedOk=false}
   refreshWatch(true);
-  db.collection('meta').onSnapshot(s=>{S.ok.meta=true;for(const d of s.docs){const v=d.data();if(d.id==='race')S.race=v;if(d.id==='profile'){S.profile=v;applyZones();paintMe()}if(d.id==='goal')S.goal=v;if(d.id==='starter')S.starter=v;if(d.id==='gear')S.gear=v.checked||{};if(d.id==='game')S.game=v}if(!s.docs.some(d=>d.id==='goal'))S.goal=null;if(!s.docs.some(d=>d.id==='starter'))S.starter=null;if(!s.docs.some(d=>d.id==='profile')&&S.profile){S.profile=null;applyZones();paintMe()}countdown();ready('meta')},()=>{S.ok.meta=false;ready('meta')});
+  db.collection('meta').onSnapshot(s=>{S.ok.meta=true;for(const d of s.docs){const v=d.data();if(d.id==='race')S.race=v;if(d.id==='profile'){S.profile=v;applyZones();paintMe()}if(d.id==='goal')S.goal=v;if(d.id==='starter')S.starter=v;if(d.id==='predict')S.predict=v;if(d.id==='gear')S.gear=v.checked||{};if(d.id==='game')S.game=v}if(!s.docs.some(d=>d.id==='goal'))S.goal=null;if(!s.docs.some(d=>d.id==='starter'))S.starter=null;if(!s.docs.some(d=>d.id==='predict'))S.predict=null;if(!s.docs.some(d=>d.id==='profile')&&S.profile){S.profile=null;applyZones();paintMe()}countdown();ready('meta')},()=>{S.ok.meta=false;ready('meta')});
 })();
 }
 </script>
