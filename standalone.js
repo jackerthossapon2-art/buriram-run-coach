@@ -152,11 +152,15 @@
   function hide(){ ov.hidden = true; ov.classList.remove('pinmode', 'leaving'); unlockView(); document.documentElement.style.overscrollBehavior = ''; setInert(false); }
   function setInert(on){ for(const el of document.body.children){ if(el.id !== 'auth' && el.tagName !== 'SCRIPT') el.inert = on; } }
   const cleanUser = v => String(v).trim().toLowerCase().replace(/@pacedee$/, '');
+  const acct = u => u ? 'บัญชี ' + u : '';
+  const domEm = () => { const i = $('auth-user'); i.parentElement.classList.toggle('em', i.value.includes('@')); };
+  $('auth-user').addEventListener('input', domEm);
   const USER_RE = /^[a-z0-9][a-z0-9._]{2,19}$/;
   const weak = p => /^(\d)\1{5}$/.test(p) || '0123456789'.includes(p) || '9876543210'.includes(p);
   function loginScreen(note){
     let last = ''; try{ last = localStorage.getItem(LAST) || ''; }catch(e){}
     if(last && !$('auth-user').value) $('auth-user').value = last;
+    domEm();
     show('auth-login', 'เข้าสู่ระบบ', 'ชื่อผู้ใช้ + PIN 6 หลัก');
     if(note) msg(note);
   }
@@ -173,7 +177,7 @@
     const v = $('auth-user').value.trim();
     if(!v){ msg('ใส่ชื่อผู้ใช้หรืออีเมล'); return; }
     pending = {kind:'login', login: v.includes('@') && !/@pacedee$/i.test(v) ? v.toLowerCase() : cleanUser(v)};
-    startPin('login', 'ใส่ PIN', v.includes('@') && !/@pacedee$/i.test(v) ? v : cleanUser(v) + '@pacedee');
+    startPin('login', 'ใส่ PIN', v.includes('@') && !/@pacedee$/i.test(v) ? v : acct(cleanUser(v)));
   });
 
   /* sign up: the few answers the coach uses, then PIN ×2 */
@@ -201,7 +205,7 @@
     newProfile = {username, birthYear: year, sex: sex || null, hrMax, hrMaxSource: hr ? 'วัดจริง' : 'ประมาณจากอายุ (208 − 0.7×อายุ)',
       zones: zonesFor(hrMax), recent: km ? {km, time: tStr, seconds: secs} : null, created: new Date().toISOString()};
     pending = {kind:'register', email, username};
-    startPin('setup', 'ตั้ง PIN 6 หลัก', username + '@pacedee ใช้ PIN นี้เข้าสู่ระบบทุกครั้ง');
+    startPin('setup', 'ตั้ง PIN 6 หลัก', acct(username) + ' ใช้ PIN นี้เข้าสู่ระบบทุกครั้ง');
   });
   function zonesFor(m){
     const z = f => Math.round(m * f);
@@ -233,7 +237,7 @@
     e.preventDefault();
     const u = cleanUser($('cl-user').value); if(!USER_RE.test(u)) return msg(ERR.bad_username);
     pending.username = u;
-    startPin('setup', 'ขั้นที่ 2/2 ตั้ง PIN 6 หลัก', u + '@pacedee');
+    startPin('setup', 'ขั้นที่ 2/2 ตั้ง PIN 6 หลัก', acct(u));
   });
 
   /* PIN keypad */
@@ -298,7 +302,7 @@
     const pin = entry;
     if(pinMode === 'verify'){
       const st = LS.get();
-      if(st && (await pinHash(pin, st.salt)) === st.hash){ st.fails = 0; LS.set(st); pinMode = 'setup'; $('auth-title').textContent = 'ตั้ง PIN ใหม่ 6 หลัก'; $('auth-sub').textContent = (pending.username || '') + '@pacedee'; msg(''); return; }
+      if(st && (await pinHash(pin, st.salt)) === st.hash){ st.fails = 0; LS.set(st); pinMode = 'setup'; $('auth-title').textContent = 'ตั้ง PIN ใหม่ 6 หลัก'; $('auth-sub').textContent = acct(pending.username || ''); msg(''); return; }
       if(st){ st.fails = (st.fails|0) + 1; LS.set(st); }
       fail();
       if(!st || st.fails >= MAX_FAILS){ await resetAll('ใส่ PIN ผิด ' + MAX_FAILS + ' ครั้ง เข้าสู่ระบบใหม่อีกครั้ง'); return; }
@@ -387,7 +391,7 @@
     LS.set(null);   // only now: the link really belongs to a signed-in account
     pending = {kind:'set', token, username: j.username || ''};
     const who = j.email ? 'บัญชี ' + j.email + ' ถ้าไม่ใช่อีเมลของคุณ กด "ยกเลิก"' : '';
-    if(j.username){ startPin('setup', 'ตั้ง PIN ใหม่ 6 หลัก', j.username + '@pacedee' + (who ? ' (' + who + ')' : '')); return; }
+    if(j.username){ startPin('setup', 'ตั้ง PIN ใหม่ 6 หลัก', acct(j.username) + (who ? ' (' + who + ')' : '')); return; }
     const guess = String(email || '').split('@')[0].toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 20);
     if(!$('cl-user').value && /^[a-z0-9][a-z0-9._]{2,19}$/.test(guess)) $('cl-user').value = guess;
     show('auth-claim', 'ขั้นที่ 1/2 ตั้งชื่อผู้ใช้', 'ยืนยันอีเมลแล้ว ข้อมูลเดิมของคุณยังอยู่ครบ เลือกชื่อสำหรับเข้าสู่ระบบ แล้วตั้ง PIN ในขั้นที่ 2' + (who ? ' ' + who : ''));
@@ -444,7 +448,7 @@
   /* lock again after 5 minutes in the background */
   document.addEventListener('visibilitychange', () => {
     if(document.visibilityState === 'hidden'){ if(ov.hidden) hiddenAt = Date.now(); }
-    else if(hiddenAt && Date.now() - hiddenAt > LOCK_AFTER && LS.get()){ hiddenAt = 0; startPin('unlock', 'ใส่ PIN', ((LS.get() || {}).username || '') + '@pacedee'); }
+    else if(hiddenAt && Date.now() - hiddenAt > LOCK_AFTER && LS.get()){ hiddenAt = 0; startPin('unlock', 'ใส่ PIN', acct((LS.get() || {}).username || '')); }
   });
 
   (async () => {
@@ -467,7 +471,7 @@
     const {data} = await sb.auth.getSession();
     session = data.session;
     const st = LS.get();
-    if(session && st && st.uid === session.user.id) startPin('unlock', 'ใส่ PIN', (st.username || '') + '@pacedee');
+    if(session && st && st.uid === session.user.id) startPin('unlock', 'ใส่ PIN', acct(st.username || ''));
     else{ if(session) try{ await sb.auth.signOut(); }catch(e){} LS.set(null); loginScreen(); }
   })();
 })();
