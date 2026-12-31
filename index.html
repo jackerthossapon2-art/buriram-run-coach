@@ -265,7 +265,8 @@ nav.tabs a .ic{width:24px;height:24px;stroke-width:1.9}
 nav.tabs a:active{transform:scale(.93)}
 nav.tabs a[aria-current=page]{color:var(--gold-ink);background:var(--soft);font-weight:700}
 nav.tabs a[aria-current=page] .ic{stroke-width:2.3}
-nav.tabs a:not([aria-current]):hover{color:var(--ink)}
+@media (hover:hover) and (pointer:fine){nav.tabs a:not([aria-current]):hover{color:var(--ink)}}
+nav.tabs a{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 /* Today dot (the card's "เหลือ N ข้อ") and race-week cues; dots are absolute so nothing shifts */
 nav.tabs .tdot{position:absolute;top:-2px;right:-5px;width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2.5px light-dark(#fff,#0D0A22)}
 nav.tabs a[aria-current=page] .tdot{box-shadow:0 0 0 2.5px var(--soft)}
@@ -424,7 +425,7 @@ html.sheet-on{overflow:hidden}
 .nch{flex:none;width:18px;height:18px;color:var(--mute)}
 .nsk .ntx i{display:block;height:11px;border-radius:6px;background:var(--soft);width:78%}.nsk .ntx i+i{width:40%;margin-top:7px}.nsk .nth{background:var(--soft)}
 .nnone{color:var(--mute)}.nnone .ntx b{color:var(--ink);font-weight:600}
-html.ghost #view,html.ghost nav.tabs{pointer-events:none}
+html.ghost #view{pointer-events:none}
 dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:26px 26px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);box-shadow:0 -10px 40px rgb(21 17 46 / .25)}
 dialog.sheet[open]{animation:shup .24s cubic-bezier(.2,.8,.2,1)}
 dialog.sheet::backdrop{background:rgb(21 17 46 / .45)}
@@ -705,7 +706,7 @@ h3{font-size:18px;font-weight:600}
 .cbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}.cbar .ct{flex:1}.cbar h3{margin:0}
 .cav{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#A99BFF;color:#15112E;font-size:13px;font-weight:800;transform:rotate(-4deg)}
 .toast{position:fixed;left:50%;bottom:calc(var(--tab) + 22px);transform:translate(-50%,30px);opacity:0;background:var(--gr);color:var(--grink);padding:12px 18px;border-radius:999px;font-weight:600;z-index:50;transition:transform .35s,opacity .35s;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px);text-align:center}
-.toast.on{transform:translate(-50%,0);opacity:1}
+.toast{pointer-events:none}.toast.on{transform:translate(-50%,0);opacity:1}
 .note{white-space:pre-wrap;font-size:15px}
 .empty{padding:14px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
 .li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
@@ -1669,7 +1670,13 @@ document.addEventListener('submit',e=>{const f=e.target.closest('.tlnf');if(!f)r
 
 /* sheets: one <dialog> each, outside #view so data refreshes never close them */
 // a second tap that lands after a sheet closes or a form saves and changes page must not hit what is underneath
-function ghostGuard(){const H=document.documentElement;H.classList.add('ghost');clearTimeout(H._gt);H._gt=setTimeout(()=>H.classList.remove('ghost'),400)}
+function ghostGuard(){const H=document.documentElement;H.classList.add('ghost');GPT=performance.now()-LPT.t<1500?{x:LPT.x,y:LPT.y}:null;clearTimeout(H._gt);H._gt=setTimeout(()=>{H.classList.remove('ghost');GPT=null},400)}
+// the bar never goes dead after a sheet closes: only the second tap of a double tap (same spot, within 400 ms) is dropped there
+let LPT={x:0,y:0,t:-1e9},GPT=null;
+document.addEventListener('pointerdown',e=>{LPT={x:e.clientX,y:e.clientY,t:performance.now()}},true);
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('nav.tabs a');if(!a)return;
+  if(GPT&&document.documentElement.classList.contains('ghost')&&Math.hypot(e.clientX-GPT.x,e.clientY-GPT.y)<36){e.preventDefault();e.stopImmediatePropagation();return}
+  NAVTAP=performance.now()},true);
 function sheet(id,label){let d=$(id);if(d)return d;d=document.createElement('dialog');d.id=id;d.className='sheet';d.setAttribute('aria-label',label);document.body.appendChild(d);
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-sheet-x]'))d.close()});d.addEventListener('close',()=>{document.documentElement.classList.remove('sheet-on');
     // a second tap that lands after the sheet closed must not hit the card underneath
@@ -3191,15 +3198,18 @@ function preDue(dR){
 // bottom bar: coral dot on วันนี้ = the card's "เหลือ N ข้อ"; วันแข่ง gold in race week, gold fill on race day (never for the default goal)
 function paintNav(){
   const n=S.loaded?tlState(today()).left:0,td=document.querySelector('nav.tabs .tdot');
-  if(td)td.hidden=!(n>0);const ts=$('tdsr');if(ts)ts.textContent=n>0?' มี '+n+' ข้อรอตอบ':'';
-  const rt=$('tab-race');if(!rt)return;rt.setAttribute('href',raceTabHref());
+  // write only what changed: no DOM churn inside a tab while it is being tapped
+  const setT=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v},setH=(e,v)=>{if(e&&e.hidden!==v)e.hidden=v};
+  setH(td,!(n>0));setT($('tdsr'),n>0?' มี '+n+' ข้อรอตอบ':'');
+  const rt=$('tab-race');if(!rt)return;{const h=raceTabHref();if(rt.getAttribute('href')!==h)rt.setAttribute('href',h)}
   const dR=bkkDR(),on=S.goal&&!isAuto(S.goal)&&isFinite(dR),rw=on&&dR>=1&&dR<=7,rd=on&&dR===0,gd=rw&&preDue(dR);
-  rt.classList.toggle('rw',!!rw);rt.classList.toggle('rd',!!rd);
-  const g=rt.querySelector('.gdot');if(g)g.hidden=!gd;
-  const lab=$('rtlab'),txt=rd?'แข่งวันนี้':'วันแข่ง';if(lab&&lab.textContent!==txt)lab.textContent=txt;
-  const sr=$('rsr');if(sr)sr.textContent=rw?' สัปดาห์แข่ง อีก '+dR+' วัน'+(gd?' มีเรื่องเตรียมตัววันนี้':''):'';
+  if(rt.classList.contains('rw')!==!!rw)rt.classList.toggle('rw',!!rw);if(rt.classList.contains('rd')!==!!rd)rt.classList.toggle('rd',!!rd);
+  setH(rt.querySelector('.gdot'),!gd);
+  setT($('rtlab'),rd?'แข่งวันนี้':'วันแข่ง');
+  setT($('rsr'),rw?' สัปดาห์แข่ง อีก '+dR+' วัน'+(gd?' มีเรื่องเตรียมตัววันนี้':''):'');
 }
-let cur='', rendered=false, stale=false;
+let cur='', rendered=false, stale=false, NAVTAP=-1e9;const VY={};
+try{history.scrollRestoration='manual'}catch(e){}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!(document.activeElement&&document.activeElement.closest('#view form')))route(false)},0));
 let gsig='';
 const skel=n=>'<div class="sks" aria-hidden="true">'+(n==='today'?[66,322,212,355,472]:[150,280,280]).map(h=>'<i class="sk" style="height:'+h+'px"></i>').join('')+'</div><p class="sr">กำลังโหลด</p>';
@@ -3211,7 +3221,7 @@ function route(force){
   let k=(location.hash||'#today').slice(1);if(ALIAS[k]){if(k==='vo2'&&navd)wantVo2=true;k=ALIAS[k]}
   const name=VIEWS[k]?k:'today';
   if(name==='race'||name==='tools'){LS.set('rc-racesub',name);if(navd&&location.hash)LS.set('rc-racesub-day',today())}
-  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.tab===TAB_OF[name])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelectorAll('nav.tabs a').forEach(a=>{const on=a.dataset.tab===TAB_OF[name];if(on!==a.hasAttribute('aria-current'))on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   paintNav();
   // on the log page, data updates refresh only the history, never the form
   if(!force&&name===cur&&name==='log'&&rendered&&$('loghist')){$('loghist').innerHTML=logHist();return}
@@ -3219,6 +3229,7 @@ function route(force){
   if(!force&&!gch&&name===cur&&name==='tools'&&rendered){drawHeat();drawBand();fuelPaint();return}
   // never rebuild a form the runner is typing in; catch up when focus leaves it
   if(!force&&name===cur&&rendered&&document.activeElement&&document.activeElement.closest('#view form')){stale=true;return}
+  if(name!==cur&&cur)VY[cur]=scrollY;
   const keep={};
   if(name===cur)document.querySelectorAll('#view input:not([type=file]):not([type=checkbox]):not([type=password]),#view textarea,#view select').forEach(e=>{if(e.id&&!(gch&&/^(tgt|htgt|bandt)$/.test(e.id))&&!(RS.fresh&&/^(rc|res-)/.test(e.id)))keep[e.id]=e.value});
   RS.fresh=false;
@@ -3240,7 +3251,10 @@ function route(force){
   if(cur==='log'&&name!=='log'&&W.key){W.key='';W.open=null}
   if(cur==='log'&&name!=='log'&&LS.get('rc-run-edit',''))LS.set('rc-run-edit','');
   const prevView=cur;
-  if(name==='run'&&prevView!=='run')scrollTo(0,0);
+  // a new view starts at the top; back from a run to the list returns to where it was; race and tools are one page (segment)
+  if(name!==prevView){const seg=(prevView==='race'&&name==='tools')||(prevView==='tools'&&name==='race'),tap=performance.now()-NAVTAP<1500;
+    if(prevView==='run'&&name==='activity'&&!tap&&VY.activity!=null)scrollTo({top:VY.activity,behavior:'instant'});else if(!seg)scrollTo({top:0,behavior:'instant'})}
+  NAVTAP=-1e9;
   cur=name; rendered=S.loaded||name==='tools'; stale=false;
   if(force&&((prevView==='race'&&name==='tools')||(prevView==='tools'&&name==='race')))requestAnimationFrame(()=>{const sg=document.querySelector('[data-seg][aria-current]');if(sg){sg.focus({preventScroll:true});const top=sg.getBoundingClientRect().top;if(top<0||top>innerHeight*.6)sg.scrollIntoView({block:'start'})}});
   if(name==='race'&&RS.gone&&!S.races.some(r=>r.id===RS.gone)){RS.gone='';$('racesh')?.focus()}
