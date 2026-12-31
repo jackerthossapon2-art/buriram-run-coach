@@ -253,7 +253,7 @@ html.locked main{height:0;overflow:hidden;contain:paint}
 .bn{display:flex;flex-direction:column;line-height:1.05}
 .bn b{font-weight:800;font-size:19px;letter-spacing:.03em;color:var(--gold-ink)}
 .bn span{font-size:11px;font-weight:600;letter-spacing:.08em;opacity:.62;text-transform:uppercase}
-.cdchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px 0 10px;border-radius:999px;background:var(--gr);color:var(--grink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums;position:relative}
+.cdchip{min-width:116px;justify-content:center;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px 0 10px;border-radius:999px;background:var(--gr);color:var(--grink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums;position:relative}
 .cdchip::after{content:"";position:absolute;inset:-4px -2px}
 .cdchip .ic{width:16px;height:16px;color:var(--coral);vertical-align:0}
 .cdchip.post{background:var(--btn);color:var(--btnink)}.cdchip.post .ic{color:inherit}
@@ -279,7 +279,7 @@ nav.tabs a.tab-act[aria-current=page]{background:none}
   nav.tabs a.tab-act .ic{width:18px;height:18px;stroke-width:2.3}
   .abin{max-width:none}
 }
-@media(min-width:901px) and (max-width:1120px){nav.tabs a{padding:0 9px;gap:5px}.bn span{display:none}.cdchip span{display:none}.cdchip{padding:0 10px}}
+@media(min-width:901px) and (max-width:1120px){nav.tabs a{padding:0 9px;gap:5px}.bn span{display:none}.cdchip span{display:none}.cdchip{padding:0 10px;min-width:0}}
 @media(max-width:380px){.big{font-size:84px}}
 .roll{display:inline-grid;text-align:end}.roll>*{grid-area:1/1}.roll>i{visibility:hidden;font-style:normal}#view{display:flow-root}
 .sks{display:grid;gap:14px}.sk{display:block;border-radius:var(--r);background:var(--soft)}.sks .sk:first-child{border-radius:28px}
@@ -403,6 +403,17 @@ body[data-view=run] #view>:first-child{margin-top:calc(-6px - var(--sat) - var(-
 .tlc .ic{width:17px;height:17px;color:var(--gold-ink);flex:none}
 /* bottom sheets */
 html.sheet-on{overflow:hidden}
+.nslot{height:58px;flex:none}
+.nstrip{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:58px;box-sizing:border-box;overflow:hidden;padding:8px 12px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:left;font:inherit}
+.nth{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--soft) center/cover no-repeat;color:var(--acc)}
+.nth .ic{width:20px;height:20px}
+.ndot{position:absolute;left:44px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2px var(--card)}
+.ntx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.ntx b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntx small{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nch{flex:none;width:18px;height:18px;color:var(--mute)}
+.nsk .ntx i{display:block;height:11px;border-radius:6px;background:var(--soft);width:78%}.nsk .ntx i+i{width:40%;margin-top:7px}.nsk .nth{background:var(--soft)}
+.nnone{color:var(--mute)}.nnone .ntx b{color:var(--ink);font-weight:600}
 html.ghost #view,html.ghost nav.tabs{pointer-events:none}
 dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:26px 26px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);box-shadow:0 -10px 40px rgb(21 17 46 / .25)}
 dialog.sheet[open]{animation:shup .24s cubic-bezier(.2,.8,.2,1)}
@@ -429,6 +440,8 @@ dialog.sheet::backdrop{background:rgb(21 17 46 / .45)}
 .qlinks a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;color:var(--acc)}
 .qlinks .ic{width:18px;height:18px}
 #chkd form{margin-top:4px}
+.lbl{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);margin-bottom:5px}.lbl .ic{width:16px;height:16px}
+.ro{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;background:var(--soft);font-weight:700;font-variant-numeric:tabular-nums}
 .qdup{margin:12px 0 0;padding:12px 14px;border-radius:16px;border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--card))}
 .qdup p{display:flex;align-items:center;gap:8px;margin:0;font-weight:700}.qdup p .ic{width:18px;height:18px;flex:none}
 .qdb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.qdb button{min-height:44px;flex:1 1 140px;border-radius:14px;font-weight:700;border:0}.qdb .btn{border:1.5px solid var(--line)}
@@ -833,7 +846,7 @@ tr:last-child td{border-bottom:0}
 .gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gl span{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:2px 10px 2px 6px;font-size:13px}.gl .ic{width:14px;height:14px;color:var(--acc)}
 .btn.xl{flex:1 1 200px;min-height:58px;font-size:18px;border-radius:16px}
 .fpill{position:fixed;right:max(12px,var(--sr));bottom:calc(var(--tab) + 12px);z-index:40;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:#15112E;color:#FFF;text-decoration:none;font:600 15px "PTT 45 Pride",sans-serif;border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.fpill[hidden]{display:none}
+.fpill[hidden]{display:none}.btn[hidden]{display:none}
 .fpill i{width:10px;height:10px;border-radius:50%;background:var(--coral);animation:blink 1.4s ease-in-out infinite}
 @keyframes blink{50%{opacity:.3}}
 .fpill.due{background:#c43d1f;color:#fff}
@@ -1295,29 +1308,31 @@ function missionCard(){
   return '<section class="card qc"><div class="qh"><h3>ภารกิจวันนี้</h3><span class="num">+'+sum+' XP</span></div>'+(c&&readiness(c,t).lv===2?'<p class="warn">'+ic('pain')+'<span>'+esc(adviceFor(2,t,c))+'</span></p>':'')+L.map(q=>'<label class="q'+(q.on?' dn':'')+'"'+(q.man?'':' aria-disabled="true"')+'><input type="checkbox"'+(q.man?' data-mis="'+q.id+'"':' disabled')+(q.on?' checked':'')+'><i>'+ic('check')+'</i><span>'+q.t+(q.man||q.on?'':'<small>'+q.h+'</small>')+'</span><em class="num">+'+q.x+'</em></label>').join('')+'</section>';
 }
 /* ---------- game map: mini map on Today, full snake map on Plan ---------- */
-const MSEG=['C47 279.7 85 273.3 112 268','C139 262.7 188 259 196 250','C204 241 179.7 223.3 160 214','C140.3 204.7 87.3 203.3 78 194','C68.7 184.7 84.3 165.3 104 158','C123.7 150.7 166.3 154 196 150','C225.7 146 273 142.7 282 134','C291 125.3 267.3 107.7 250 98','C232.7 88.3 180.3 84.7 178 76','C175.7 67.3 214.7 52 236 46','C257.3 40 294.3 41 306 40'];
+// the mini map road in design units (300 tall), squashed to MH units so the card is ~40% shorter; nodes stay round
+const MH=172,my=y=>+(40+(y-40)*.52).toFixed(1);
+const MSEG=['C47 279.7 85 273.3 112 268','C139 262.7 188 259 196 250','C204 241 179.7 223.3 160 214','C140.3 204.7 87.3 203.3 78 194','C68.7 184.7 84.3 165.3 104 158','C123.7 150.7 166.3 154 196 150','C225.7 146 273 142.7 282 134','C291 125.3 267.3 107.7 250 98','C232.7 88.3 180.3 84.7 178 76','C175.7 67.3 214.7 52 236 46','C257.3 40 294.3 41 306 40'].map(g=>'C'+g.slice(1).split(' ').map((n,k)=>k%2?my(+n):+n).join(' '));
 const mpt=s=>s.split(' ').slice(-2).map(Number);
 const CASTLE='<path d="M-22 12h44v-6h-6v-8h-4v-8h-3v-9c0-6-3-11-5-14-2 3-5 8-5 14v9h-3v8h-4v8h-6v6z" class="cs"/>';
 const node=(z,x,y,i,big)=>{const c=z.s==='ok'?'ok':z.s==='miss'?'ms':z.s==='neutral'?'nt':z.d===today()?'td':'fu';
   return '<g class="nd '+c+'" transform="translate('+x+' '+y+')">'+(c==='td'?'<circle class="pul" r="16"/><circle r="'+(big?20:16)+'" class="hl"/>':'')+'<circle r="'+(c==='td'?13:c==='fu'?10:12)+'" class="b"/>'+(c==='ok'?'<path d="M-6 0l4 4 7-8" class="ck"/>':c==='ms'?'<path d="M-4-4l8 8M4-4l-8 8" class="ck"/>':c==='td'?'<use href="#i-'+(TYPES[z.ty]?z.ty:'easy')+'" x="-8" y="-8" width="16" height="16" class="ti"/>':'')+'</g>'};
 function bossTxt(){const d=daysTo();return d>0?'อีก '+d+' วัน '+G.dnum+' กม.':d===0?'วันนี้ ปล่อยตัว '+G.start:'จบแล้ว'}
-const RSP=(()=>{let a=[34,282];const o=[];for(const g of MSEG){const v=g.slice(1).split(' ').map(Number),P=[a,[v[0],v[1]],[v[2],v[3]],[v[4],v[5]]];for(let t=0;t<1;t+=.0625){const u=1-t;o.push([0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k]))}a=P[3]}return o})();
+const RSP=(()=>{let a=[34,my(282)];const o=[];for(const g of MSEG){const v=g.slice(1).split(' ').map(Number),P=[a,[v[0],v[1]],[v[2],v[3]],[v[4],v[5]]];for(let t=0;t<1;t+=.0625){const u=1-t;o.push([0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k]))}a=P[3]}return o})();
 function labPos(x,y,w,avoid){
-  const ok=(X,Y)=>X>=8&&X+w<=350&&Y>=60&&Y+26<=296&&!RSP.some(([a,b])=>a>X-11&&a<X+w+11&&b>Y-11&&b<Y+37)&&!avoid.some(q=>X<q[0]+q[2]&&X+w>q[0]&&Y<q[1]+28&&Y+28>q[1]);
+  const ok=(X,Y)=>X>=8&&X+w<=350&&Y>=56&&Y+26<=MH-2&&!RSP.some(([a,b])=>a>X-11&&a<X+w+11&&b>Y-11&&b<Y+37)&&!avoid.some(q=>X<q[0]+q[2]&&X+w>q[0]&&Y<q[1]+28&&Y+28>q[1]);
   for(const [dx,dy] of [[18,-34],[18,8],[-18-w,-34],[-18-w,8],[-w/2,20],[-w/2,-46],[-w+24,34],[-24,34],[-w+24,-62],[-24,-62],[-w/2,48]])if(ok(x+dx,y+dy))return [x+dx,y+dy,w];
 }
 function miniMap(){
   const g=game(),bh='<b>บอส '+esc(G.name)+'</b><span class="num">'+bossTxt()+'</span>';
   if(!g.N)return '<section class="mapc"><div class="mh"><b class="wm2">ด่านสู่ '+esc(G.short)+'</b></div><div class="boss">'+bh+'</div><p class="mute" style="margin:24px 16px 18px">ยังไม่มีแผนซ้อม</p></section>';
-  const a=Math.max(0,Math.min(g.N-8,g.k-3)),W=g.days.slice(a,a+7),ti=Math.min(g.k-a,6),nx=W[ti+1];let sv='<path d="M34 282'+MSEG.join('')+'" class="rd"/><path d="M34 282'+MSEG.join('')+'" class="rl"/>';
-  sv+='<path d="M34 282'+MSEG.slice(0,ti+1).join('')+'" class="gd"/>';
-  sv+=[7,8,9].map(i=>'<circle cx="'+mpt(MSEG[i])[0]+'" cy="'+mpt(MSEG[i])[1]+'" r="9" class="fd"/>').join('')+'<g transform="translate(306 40)"><circle r="32" class="bh"/>'+CASTLE+'</g>';
+  const a=Math.max(0,Math.min(g.N-8,g.k-3)),W=g.days.slice(a,a+7),ti=Math.min(g.k-a,6),nx=W[ti+1];let sv='<path d="M34 '+my(282)+MSEG.join('')+'" class="rd"/><path d="M34 '+my(282)+MSEG.join('')+'" class="rl"/>';
+  sv+='<path d="M34 '+my(282)+MSEG.slice(0,ti+1).join('')+'" class="gd"/>';
+  sv+=[7,8,9].map(i=>'<circle cx="'+mpt(MSEG[i])[0]+'" cy="'+mpt(MSEG[i])[1]+'" r="9" class="fd"/>').join('')+'<g transform="translate(306 '+my(40)+') scale(.8)"><circle r="32" class="bh"/>'+CASTLE+'</g>';
   sv+=W.map((z,i)=>node(z,...mpt(MSEG[i]),i)).join('');
   const sw=($('view')?.clientWidth||392)-35,nodes=W.map((z,i)=>{const [x,y]=mpt(MSEG[i]);return [x-14,y-14,28]}),out=[],
-    lab=(z,i,t,cls,av)=>{const [x,y]=mpt(MSEG[i]),s=(t+' '+(TYPES[z.ty]||'')).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,''),q=labPos(x,y,20+s.length*7.2,av),q2=q||labPos(x,y,44,av);if(!q2)return '';out.push(q2);return '<span class="lab '+cls+'" style="left:'+(q2[0]/3.58).toFixed(1)+'%;top:'+(q2[1]/3).toFixed(1)+'%"><b>'+t+'</b>'+(q?' '+esc(TYPES[z.ty]||''):'')+'</span>'};
+    lab=(z,i,t,cls,av)=>{const [x,y]=mpt(MSEG[i]),s=(t+' '+(TYPES[z.ty]||'')).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,''),q=labPos(x,y,20+s.length*7.2,av),q2=q||labPos(x,y,44,av);if(!q2)return '';out.push(q2);return '<span class="lab '+cls+'" style="left:'+(q2[0]/3.58).toFixed(1)+'%;top:'+(q2[1]/MH*100).toFixed(1)+'%"><b>'+t+'</b>'+(q?' '+esc(TYPES[z.ty]||''):'')+'</span>'};
   let L=g.days[g.k]?.d===W[ti].d?lab(W[ti],ti,'วันนี้','l1',nodes.filter((_,i)=>i!==ti)):'';
   if(nx&&sw>=370)L+=lab(nx,ti+1,'พรุ่งนี้','l2',[...out,...nodes.filter((_,i)=>i!==ti+1)]);
-  return '<a class="mapc" href="#plan" data-pv="map" aria-label="แผนที่ด่าน ด่าน '+(g.k+1)+' จาก '+g.N+' บอส '+esc(G.name)+' '+bossTxt()+' แตะเพื่อเปิดแผนที่เต็ม"><div class="mh"><b class="wm2">ด่านสู่ '+esc(G.short)+'</b><span class="stg num">ด่าน '+(g.k+1)+' จาก '+g.N+'</span></div><div class="boss">'+bh+'</div><div class="mw"><svg viewBox="0 0 358 300" aria-hidden="true">'+sv+'</svg>'+L+'</div></a>';
+  return '<a class="mapc" href="#plan" data-pv="map" aria-label="แผนที่ด่าน ด่าน '+(g.k+1)+' จาก '+g.N+' บอส '+esc(G.name)+' '+bossTxt()+' แตะเพื่อเปิดแผนที่เต็ม"><div class="mh"><b class="wm2">ด่านสู่ '+esc(G.short)+'</b><span class="stg num">ด่าน '+(g.k+1)+' จาก '+g.N+'</span></div><div class="boss">'+bh+'</div><div class="mw"><svg viewBox="0 0 358 '+MH+'" aria-hidden="true">'+sv+'</svg>'+L+'</div></a>';
 }
 function bigMap(){
   const g=game();if(!g.N)return '<section class="card"><p class="mute" style="margin:0">ยังไม่มีแผนซ้อม</p></section>';
@@ -1476,7 +1491,7 @@ function openQadd(){
   h+='<form id="qaddf" novalidate><div class="qty" role="radiogroup" aria-label="ประเภทการวิ่ง">'+types.map((k,i)=>'<button type="button" role="radio" data-qt="'+k+'" aria-checked="'+(i===0)+'">'+esc(QT[k])+(i===0&&p&&p.type===k?' (ตามแผน)':'')+'</button>').join('')+'</div>';
   h+='<div class="qgrid"><div><label for="qkm">ระยะ</label><div class="qin"><input id="qkm" inputmode="decimal" autocomplete="off" placeholder="'+(num(p?.km)?num(p.km).toFixed(2):'5.00')+'"><span>กม.</span></div></div><div><label for="qtime">เวลา</label><div class="qin"><input id="qtime" inputmode="decimal" autocomplete="off" placeholder="45:00" aria-describedby="qpace"><span>นาที:วิ</span></div><p class="small mute" id="qpace" aria-live="polite"></p></div></div>';
   h+='<div class="qrow">'+(shoes.length?'<label class="shoe">'+ic('shoe')+'<select id="qshoe" aria-label="รองเท้า"><option value="">ไม่ระบุรองเท้า</option>'+shoes.map(x=>'<option'+(x===last?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+(last?'<small>คู่เดิม</small>':'')+'</label>':'')+'<label class="shoe qd">'+ic('clock')+'<input id="qdate" type="date" value="'+t+'" max="'+t+'" aria-label="วันที่วิ่ง"></label></div>';
-  h+='<div class="qdup" id="qdup" role="alert" hidden></div><p class="status" id="qstat" role="status"></p><button class="b1 qsave" type="submit">บันทึกผลวิ่ง</button><p class="qlinks"><a href="#log" data-qfull="rimg">'+ic('camera')+'แนบภาพหน้าจอแทน</a><a href="#log" data-qfull="rkm">'+ic('log')+'กรอกละเอียด</a></p></form>';
+  h+='<div class="qdup" id="qdup" role="alert" hidden></div><p class="status" id="qstat" role="status"></p><button class="b1 qsave" type="submit">บันทึกผลวิ่ง</button><p class="qlinks">'+(sample?'<a href="#log" data-qfull="rimg">'+ic('camera')+'แนบภาพหน้าจอแทน</a>':'')+'<a href="#log" data-qfull="rkm">'+ic('log')+'กรอกละเอียด</a></p></form>';
   d.innerHTML=h;showSheet(d);qPace();$('qkm').focus();
 }
 document.addEventListener('input',e=>{if(e.target.closest('#qaddf')){qPace();const w=$('qdup');if(w&&!w.hidden){w.hidden=true;w.innerHTML=''}}});
@@ -1512,9 +1527,9 @@ function vToday(){
   const notes=[...S.notes].filter(n=>n&&typeof n==='object').sort((a,b)=>(b.date||'')!==(a.date||'')?((b.date||'')<(a.date||'')?-1:1):num(b.created||b.updated)-num(a.created||a.updated)).slice(0,8);
   const tls=tlState(t);if(TLC.day!==t||TLC.top===null){if(TLC.day!==t){TLC.sym=false;TLC.note='';TLC.msg=''}TLC.day=t;TLC.top=!tls.done}
   const tlc=todayLog(t,tls);
-  let h='<div class="stack-v">'+(TLC.top?tlc:'')+gameHead()+(RCW?'':'<a class="nextrace" href="'+SITE+'" target="_blank" rel="noopener">'+ic('flag')+'<span>ข้อมูลล่าสุดและผลจาก Apple Watch อยู่บน<b> เว็บ PACEDEE</b></span><em>เปิด</em></a>')+festCard()+nextRaceLine();
+  let h='<div class="stack-v">'+newsStrip(t)+(TLC.top?tlc:'');
+  const more=gameHead()+(RCW?'':'<a class="nextrace" href="'+SITE+'" target="_blank" rel="noopener">'+ic('flag')+'<span>ข้อมูลล่าสุดและผลจาก Apple Watch อยู่บน<b> เว็บ PACEDEE</b></span><em>เปิด</em></a>')+festCard()+nextRaceLine();
   const rest=!p||p.type==='rest', tm=planFor(addDays(t,1));
-  h+=miniMap()+(daysTo()<0?'<p class="small" style="margin:0"><a href="#race" data-goal-open>ตั้งเป้าหมายถัดไป</a></p>':'')+missionCard();
   h+='<section class="card hero-card'+(p?' t-'+esc(p.type):'')+'">'+(p?'<span class="wm" aria-hidden="true">'+tic(p.type)+'</span>':'')+'<div class="tch"><span>วันนี้ '+esc(thd(t))+'</span>'+(p?chip(p.type):'')+watchPill()+'</div>';
   if(p){
     h+=(num(p.km)?'<div class="hk"><div class="knum num">'+esc(p.km)+'<small>กม.</small></div></div>':'')+'<div class="tcb"><div><h2 class="today-title">'+esc(p.title)+'</h2><p>'+esc(p.detail)+(rest&&tm?'<br>พรุ่งนี้ '+esc(tm.title):'')+'</p></div>'+(p.type==='rest'?breathBtn():'')+'</div>';
@@ -1523,11 +1538,13 @@ function vToday(){
     if(p.note)h+='<p class="small mute" style="margin:12px 0 0">โน้ต: '+esc(p.note)+'</p>';
   }else h+='<h2 class="today-title">ไม่มีแผนสำหรับวันนี้</h2><p class="mute" style="margin:0">'+(S.plan.length?'นอกช่วงแผนซ้อม':'ยังไม่มีข้อมูลแผน')+'</p>';
   h+=lastRun(t)+'</section>'+(TLC.top?'':tlc);
+  h+=miniMap()+(daysTo()<0?'<p class="small" style="margin:0"><a href="#race" data-goal-open>ตั้งเป้าหมายถัดไป</a></p>':'')+missionCard();
+  h+=more;
   h+='<a class="shelf" href="#profile" aria-label="เหรียญรางวัล '+game().badges.filter(b=>b.on).length+' จาก 12 ดูทั้งหมด">'+shelf()+'</a>'+coachCard(notes,t);
-  h+=feedCard(t);
   h+='<section class="card">'+hd('plan',esc(phaseOf(t)))+'<div class="wbig"><b class="num">'+done+'</b><span>/ '+planned+' กม. ที่วางแผนไว้</span></div><div class="bar"><i style="width:'+(planned?Math.min(100,done/planned*100):0)+'%"></i></div>'+weekStrip(m,t)+'<p class="small mute" style="margin:10px 0 0">ระยะที่บันทึกแล้วเทียบกับแผนของสัปดาห์ (จันทร์–อาทิตย์)</p></section>';
   h+=zonesCard(p);
   h+='<section class="card">'+hd('chev','วันถัดไป')+(next.length?next.map(x=>'<div class="li t-'+esc(x.type)+'"><span class="tico">'+tic(x.type)+'</span><div class="grow"><b>'+esc(x.title)+'</b><div class="small mute">'+esc(thd(x.date))+' '+esc(TYPES[x.type]||x.type)+'</div></div>'+(num(x.km)?'<b class="num" style="font-size:20px">'+esc(x.km)+'<small class="mute" style="font-size:12px"> กม.</small></b>':'')+'</div>').join(''):'<div class="empty">ไม่มี</div>')+'</section>';
+  h+=feedCard(t);
   return h+'</div>';
 }
 
@@ -1557,23 +1574,66 @@ function logHist(){
   return h;
 }
 function vLog(){
-  const t=today();
+  const t=today(), er=S.runs.find(r=>r._id&&r._id===LS.get('rc-run-edit',''));
+  if(er)return '<div class="stack-v">'+runEditForm(er)+'</div>';
   let h='<div class="stack-v">'+watchCard()+'<section class="card">'+hd('log','บันทึกผลการวิ่ง',null,'h2');
-  h+='<p class="mute small lead">แนบภาพหน้าจอผลวิ่งจาก Apple Watch แล้วกด "ให้โค้ชอ่านและวิเคราะห์" ระบบจะกรอกตัวเลขและเขียนคำวิเคราะห์ให้ หรือกรอกเองก็ได้</p>';
-  h+='<form id="runf" class="stack-v"><div><label for="rimg">ภาพหน้าจอ (ไม่บังคับ สูงสุด 6 ภาพ)</label><input id="rimg" type="file" accept="image/*" multiple></div>';
+  h+='<p class="mute small lead">'+(sample?'แนบภาพหน้าจอผลวิ่งจาก Apple Watch แล้วกด "ให้โค้ชอ่านและวิเคราะห์" ระบบจะกรอกตัวเลขและเขียนคำวิเคราะห์ให้ หรือกรอกเองก็ได้':'กรอกผลวิ่งเองที่นี่ ถ้าตั้งทางลัดไว้ ผลจาก Apple Watch จะเข้ามาเอง โค้ชจะเขียนคำวิเคราะห์ให้ราว 07:40 และ 20:40')+'</p>';
+  h+='<form id="runf" class="stack-v">'+(sample?'<div><label for="rimg">ภาพหน้าจอ (ไม่บังคับ สูงสุด 6 ภาพ)</label><input id="rimg" type="file" accept="image/*" multiple></div>':'');
   h+='<div class="grid2"><div><label for="rdate">วันที่</label><input id="rdate" type="date" value="'+t+'"></div><div><label for="rtype">ประเภท</label><select id="rtype">'+Object.entries(TYPES).filter(([k])=>k!=='rest').map(([k,v])=>'<option value="'+k+'"'+(k===((planFor(t)||{}).type==='rest'?'easy':(planFor(t)||{}).type||'easy')?' selected':'')+'>'+v+'</option>').join('')+'</select></div>';
   h+='<div><label for="rkm">ระยะ (กม.)</label><input id="rkm" inputmode="decimal"></div><div><label for="rtime">'+ic('clock')+'เวลา (ชม:นาที:วิ)</label><input id="rtime" placeholder="0:52:46"></div>';
   h+='<div><label for="rpace">'+ic('mp')+'เพซเฉลี่ย</label><input id="rpace" placeholder="7\'12&quot;"></div><div><label for="rhr">'+ic('heart')+'ชีพจรเฉลี่ย</label><input id="rhr" inputmode="numeric"></div>';
   h+='<div><label for="rcad">Cadence</label><input id="rcad" inputmode="numeric"></div><div><label for="rpow">'+ic('interval')+'Power (W)</label><input id="rpow" inputmode="numeric"></div></div>';
   h+=(meShoes().length?'<div><label for="rshoe">'+ic('shoe')+'รองเท้า</label><select id="rshoe"><option value="">ไม่ระบุ</option>'+meShoes().map(x=>'<option value="'+esc(x)+'"'+(x===LS.get('rc-shoe','')?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>':'');
   h+='<div><label for="rnote">ความรู้สึก / หมายเหตุ</label><textarea id="rnote" rows="2"></textarea></div>';
-  h+='<div><label for="ranal">'+ic('spark')+'คำวิเคราะห์</label><textarea id="ranal" rows="6" placeholder="กด ให้โค้ชอ่านและวิเคราะห์ หรือเว้นว่างไว้"></textarea></div>';
+  h+='<div><label for="ranal">'+ic('spark')+'คำวิเคราะห์</label><textarea id="ranal" rows="6" placeholder="'+(sample?'กด ให้โค้ชอ่านและวิเคราะห์ หรือเว้นว่างไว้':'เว้นว่างไว้ได้ โค้ชจะเขียนให้')+'"></textarea></div>';
   h+='<div class="row"><button type="button" class="btn ghost" id="ask"'+(sample?'':' hidden')+'>'+ic('spark')+'ให้โค้ชอ่านและวิเคราะห์</button><button class="btn" type="submit">'+ic('check')+'บันทึก</button></div>'+(sample?'':'<p class="small" style="margin:8px 0 0">โค้ชจะเขียนคำวิเคราะห์ให้เองทุกวันราว 07:40 และ 20:40</p>')+'<div class="status" id="rstat"></div></form></section>';
   h+='<div id="loghist">'+logHist()+'</div></div>';
   return h;
 }
 
 function paceStr(sec){sec=Math.round(sec);return Math.floor(sec/60)+"'"+pad(sec%60)+'"'}
+// the full form, editing a run that is already saved (opened from the run page)
+function runEditForm(r){
+  const v=x=>esc(x==null?'':String(x)),k=TYPES[r.type]?r.type:'easy';
+  let h='<section class="card">'+hd('log','แก้ไขผลวิ่ง',esc(thd(r.date)),'h2')+'<form id="runef" class="stack-v" data-id="'+esc(r._id)+'">';
+  h+='<div class="grid2"><div><label for="ertype">ประเภท</label><select id="ertype">'+Object.entries(TYPES).filter(([x])=>x!=='rest').map(([x,l])=>'<option value="'+x+'"'+(x===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div><div></div>';
+  const sec=runSecs(r),kmv=num(r.km);
+  h+='<div><label for="erkm">ระยะ (กม.)</label><input id="erkm" inputmode="decimal" value="'+v(r.km)+'"></div><div><label for="ertime">'+ic('clock')+'เวลา (ชม:นาที:วิ)</label><input id="ertime" inputmode="decimal" value="'+v(r.time)+'"></div>';
+  h+='<div><span class="lbl">'+ic('mp')+'เพซเฉลี่ย (คำนวณให้)</span><output id="erpace" class="ro" for="erkm ertime" aria-live="polite">'+(sec&&kmv?paceStr(sec/kmv):v(r.pace)||'–')+'</output></div><div><label for="erhr">'+ic('heart')+'ชีพจรเฉลี่ย</label><input id="erhr" inputmode="numeric" value="'+v(r.hr)+'"></div></div>';
+  h+='<div><label for="ernote">ความรู้สึก / หมายเหตุ</label><textarea id="ernote" rows="2">'+v(blankNote(r.note)?'':r.note)+'</textarea></div>';
+  h+='<div class="row"><button class="btn" type="submit">'+ic('check')+'บันทึกการแก้ไข</button><button type="button" class="btn ghost" data-runedit-x>ยกเลิก</button></div><div class="status" id="erstat" role="status"></div></form>';
+  if(isW(r))h+='<p class="small mute" style="margin:10px 0 0">ระยะ เวลา หรือเพซที่แก้เองจะไม่ถูกค่าจากนาฬิกาเขียนทับ</p>';
+  return h+'</section>';
+}
+// the same readers as quick-add and the importer: time via qTime, 0.5–120 km; pace always time ÷ km
+function erRead(){const km=num(String($('erkm')?.value||'').replace(',','.')),t=qTime($('ertime')?.value);return {km,t,okKm:km>=0.5&&km<=120,okT:!!t&&!t.bad}}
+function erPace(){const o=$('erpace');if(!o)return;const x=erRead();o.textContent=x.okKm&&x.okT?paceStr(x.t.sec/x.km):'–'}
+document.addEventListener('input',e=>{if(e.target.closest('#runef'))erPace()});
+async function saveRunEdit(){
+  const f=$('runef'),id=f?.dataset.id,r=S.runs.find(x=>x._id===id),st=$('erstat');if(!r||!db)return;
+  const x=erRead(),oldSec=runSecs(r);
+  const kmCh=String($('erkm').value).trim()!==String(r.km??'').trim()&&!(x.okKm&&Math.abs(x.km-num(r.km))<0.005);
+  const tCh=String($('ertime').value).trim()!==String(r.time??'').trim()&&!(x.okT&&x.t.sec===oldSec);
+  if(kmCh||tCh){
+  if(!x.okKm){st.textContent='ระยะควรอยู่ระหว่าง 0.5–120 กม. เช่น 8.25';$('erkm').focus();return}
+  if(!x.okT){st.textContent='อ่านเวลาไม่ได้ ใส่เป็น ชม:นาที:วิ หรือ นาที:วิ เช่น 52:30';$('ertime').focus();return}
+  }
+  const patch={};
+  if(kmCh)patch.km=Math.round(x.km*100)/100;
+  if(tCh)patch.time=hms(x.t.sec);
+  // distance/time the runner corrected are theirs: a later watch re-send must not overwrite them; pace follows
+  if(kmCh||tCh){patch.pace=paceStr(x.t.sec/x.km);patch.km_src='user'}
+  for(const [f2,val] of Object.entries({type:$('ertype').value,hr:$('erhr').value.trim(),note:$('ernote').value.trim()})){const old=f2==='note'&&blankNote(r.note)?'':r[f2];if(String(val)!==String(old??''))patch[f2]=val}
+  if(!Object.keys(patch).length){st.textContent='ไม่มีอะไรเปลี่ยน';return}
+  st.textContent='กำลังบันทึก…';
+  try{await merge('runs/'+id,patch);LS.set('rc-run-edit','');LS.set('rc-run-open',id);toast('แก้ไขผลวิ่งแล้ว');location.hash='#run'}
+  catch(err){st.textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}
+}
+document.addEventListener('submit',e=>{if(e.target.id!=='runef')return;e.preventDefault();single('runef',saveRunEdit)});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-runedit]');if(b){LS.set('rc-run-edit',b.dataset.runedit);location.hash==='#log'?route(true):location.hash='#log';scrollTo(0,0);return}
+  if(e.target.closest('[data-runedit-x]')){const id=LS.get('rc-run-edit','');LS.set('rc-run-edit','');if(id){LS.set('rc-run-open',id);location.hash='#run'}else route(true)}
+});
 function hms(sec){sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=Math.round(sec%60);return h+':'+pad(m)+':'+pad(s)}
 function goalCard(){
   const d=daysTo(), post=d<0, v=S.goal&&isYmd(S.goal.date)?G:null;
@@ -2118,6 +2178,23 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{if(e.target.id==='wtestf'){e.preventDefault();const i=$('wkeyin'),v=i?.value||'';if(i)i.blur();wTest(v);if(i)i.value=''}});
 
 /* ---------- feature 6: daily running news + tip (feed/{YYYY-MM-DD}, written by the scheduled assistant) ---------- */
+// one-line news strip at the top of Today; the full card stays at the bottom. No feed (e.g. the artifact page): nothing.
+function newsStrip(t){
+  // always the same 58 px slot: a skeleton while the feed loads, the headline, or a quiet line when there is none
+  const box=x=>'<div class="nslot" id="newsstrip">'+x+'</div>';
+  if(S.feedOk===undefined)return box('<div class="nstrip nsk" aria-hidden="true"><span class="nth"></span><span class="ntx"><i></i><i></i></span></div><p class="sr" role="status">กำลังโหลดข่าว</p>');
+  const none=box('<div class="nstrip nnone"><span class="nth" aria-hidden="true">'+ic('news')+'</span><span class="ntx"><b>ยังไม่มีข่าววันนี้</b><small>ข่าวและสาระจะมาทุกเช้า</small></span></div>');
+  const f=feedDocs().filter(d=>d.date<=t)[0];if(!f)return none;
+  const tp=f.tip&&typeof f.tip==='object'&&f.tip.title?f.tip:null,nw=(Array.isArray(f.news)?f.news:[]).find(n=>n&&typeof n==='object'&&(n.title||n.summary));
+  const x=nw||tp;if(!x)return none;
+  const title=String(nw?(nw.title||nw.summary):tp.title).trim(),img=String(nw?.image||'').trim(),src=nw?String(nw.source||'').trim():'โค้ช PACEDEE',unread=f.date===t&&LS.get('rc-news-seen','')!==f.date;
+  return box('<button type="button" class="nstrip" data-news="'+esc(f.date)+'" aria-label="'+(unread?'ข่าวใหม่: ':'ข่าว: ')+esc(title)+' เปิดข่าวทั้งหมด">'
+    +(httpsOk(img)?'<span class="nth" aria-hidden="true" style="background-image:url(&quot;'+esc(img)+'&quot;)"></span>':'<span class="nth" aria-hidden="true">'+ic('news')+'</span>')
+    +(unread?'<i class="ndot" aria-hidden="true"></i>':'')+'<span class="ntx"><b>'+esc(title)+'</b><small>'+esc([src,f.date===t?'วันนี้':thd(f.date)].filter(Boolean).join(' '))+'</small></span>'+ic('chev','nch')+'</button>');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-news]');if(!b)return;
+  LS.set('rc-news-seen',b.dataset.news);b.querySelector('.ndot')?.remove();b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/^ข่าวใหม่: /,'ข่าว: '));
+  const c=$('feedc');if(c){c.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'});setTimeout(()=>{const h=$('fhd');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}},calm?0:450)}});
 function feedDocs(){
   return (Array.isArray(S.feed)?S.feed:[]).map(d=>({...d,date:isYmd(d.date)?d.date:String(d.id||'')})).filter(d=>isYmd(d.date)&&((d.tip&&(d.tip.title||d.tip.body))||(Array.isArray(d.news)&&d.news.length))).sort((a,b)=>a.date<b.date?1:-1);
 }
@@ -2143,11 +2220,11 @@ function story(n,i,all,isTip){
 function feedCard(t){
   const docs=feedDocs(), past=docs.filter(d=>d.date<=t), f=past[0]||docs[docs.length-1];
   const head=(n,meta)=>'<div class="fh"><span class="ci">'+ic('news')+'</span><div class="ct"><h3 id="fhd">ข่าวและสาระวิ่งวันนี้</h3>'+(meta?'<span class="small mute">'+meta+'</span>':'')+'</div>'+(n>1?'<button type="button" class="snav p" data-sdir="-1" aria-label="เรื่องก่อนหน้า" disabled>'+ic('chev')+'</button><button type="button" class="snav" data-sdir="1" aria-label="เรื่องถัดไป">'+ic('chev')+'</button>':'')+'</div>';
-  if(!f)return '<section class="card feed">'+head(0,'')+'<div class="empty">ยังไม่มีข่าวและสาระ ผู้ช่วยจะส่งข่าวและสาระทุกเช้า แวะมาดูพรุ่งนี้เช้านะ</div></section>';
+  if(!f)return '<section class="card feed" id="feedc">'+head(0,'')+'<div class="empty">ยังไม่มีข่าวและสาระ ผู้ช่วยจะส่งข่าวและสาระทุกเช้า แวะมาดูพรุ่งนี้เช้านะ</div></section>';
   const tp=f.tip&&typeof f.tip==='object'&&(f.tip.title||f.tip.body)?f.tip:null;
   const news=(Array.isArray(f.news)?f.news:[]).filter(n=>n&&typeof n==='object'&&(n.title||n.summary)).slice(0,6);
   const items=(tp?[[tp,1]]:[]).concat(news.map(n=>[n,0])), n=items.length;
-  let h='<section class="card feed">'+head(n,(f.date===t?'อัปเดตเช้านี้':'ล่าสุด '+esc(thd(f.date)))+' '+n+' เรื่อง');
+  let h='<section class="card feed" id="feedc">'+head(n,(f.date===t?'อัปเดตเช้านี้':'ล่าสุด '+esc(thd(f.date)))+' '+n+' เรื่อง');
   h+='<div class="stories" id="stories" tabindex="0" role="region" aria-roledescription="ภาพหมุนเวียน" aria-labelledby="fhd">'+items.map(([x,isT],i)=>story(x,i,n,isT)).join('')+'</div>';
   if(n>1)h+='<div class="sdots" aria-hidden="true">'+items.map((_,i)=>'<i'+(i?'':' class="on"')+'></i>').join('')+'</div>';
   if(!news.length)h+='<p class="small mute" style="margin:10px 0 0">วันนี้ไม่มีข่าววิ่งใหม่</p>';
@@ -2487,6 +2564,7 @@ function vRun(){
   h+='<section class="rhd" id="rhd"><div class="rtop"><a class="ib" href="#activity" aria-label="กลับไปหน้ากิจกรรม">'+ic('chev')+'</a><span>'+esc(thd(r.date))+(c?' '+new Date(c).toTimeString().slice(0,5):'')+'</span><i></i></div>';
   h+='<div class="rbig"><b class="num roll" aria-hidden="true"><i>'+kmv.toFixed(2)+'</i><span id="rkmv">'+(roll&&!RM.matches?'0.00':kmv.toFixed(2))+'</span></b><span class="sr">'+kmv+' กม.</span><small aria-hidden="true">กม.</small></div><p>'+esc(actTitle(r,k))+(r.source==='watch'?' จาก Apple Watch':'')+'</p>'+(chips.length&&!pd?'<div class="brk" style="justify-content:flex-start">'+chips.map(c=>'<span>'+c+'</span>').join('')+'</div>':'')+'</section>';
   h+='<div class="stack-v"><dl class="card trio"><div><dt>เวลา</dt><dd>'+(sec?hms(sec):esc(r.time||'–'))+'</dd></div><div><dt>เพซเฉลี่ย</dt><dd>'+esc(pace)+'</dd></div><div><dt>ชีพจรเฉลี่ย</dt><dd>'+(hr||'–')+(z?'<small>Z'+z+'</small>':'')+'</dd></div></dl>';
+  if(db)h+='<p class="small" style="margin:-4px 0 0;text-align:right"><button type="button" class="lnk" data-runedit="'+esc(r._id)+'">แก้ไขระยะ เวลา และเพซ</button></p>';
   if(Array.isArray(r.splits)&&r.splits.length>1)h+=splitCard(r.splits);
   h+='<section class="card feel"><h3>รู้สึกอย่างไรหลังวิ่ง</h3><div role="group" aria-label="ความรู้สึกหลังวิ่ง">'+FEEL.map((f,i)=>'<button type="button" data-feel="'+(i+1)+'" aria-pressed="'+(num(r.feel)===i+1)+'"><i></i>'+f+'</button>').join('')+'</div></section>';
   const ex=[num(r.cad)&&'Cadence <b>'+esc(num(r.cad))+'</b>',num(r.power)&&'Power <b>'+esc(num(r.power))+' W</b>',r.shoe&&ic('shoe')+esc(r.shoe)].filter(Boolean);
@@ -2601,6 +2679,7 @@ function route(force){
   if(fk&&name===cur){const fe=document.querySelector('#view [data-fk="'+CSS.escape(fk)+'"]');if(fe)fe.focus({preventScroll:true})}
   if($('stories')){if(sl)$('stories').scrollLeft=sl;storySync($('stories'))}
   if(cur==='log'&&name!=='log'&&W.key){W.key='';W.open=null}
+  if(cur==='log'&&name!=='log'&&LS.get('rc-run-edit',''))LS.set('rc-run-edit','');
   const prevView=cur;
   if(name==='run'&&prevView!=='run')scrollTo(0,0);
   cur=name; rendered=S.loaded||name==='tools'; stale=false;
@@ -2709,7 +2788,8 @@ const timer=setTimeout(()=>{if(!S.loaded&&!window.__waitLogin){S.err='โหล�
   sub('notes',a=>S.notes=a);
   sub('checkins',a=>S.checkins=a);
   sub('races',a=>{S.racesAll=a;S.races=a.filter(r=>r&&r.id&&!r.deleted&&isYmd(r.date)&&r.name)});
-  try{db.collection('feed').onSnapshot(s=>{S.feed=s.docs.map(d=>({id:d.id,...(d.data()||{})}));if(S.loaded)routeSoon()},()=>{S.feed=[]})}catch(e){S.feed=[]}
+  // the feed never holds up the app (or its loading/error states): the news strip keeps a fixed slot and fills in when it comes
+  try{db.collection('feed').onSnapshot(s=>{S.feed=s.docs.map(d=>({id:d.id,...(d.data()||{})}));S.feedOk=true;routeSoon()},()=>{S.feed=[];S.feedOk=false;routeSoon()})}catch(e){S.feed=[];S.feedOk=false}
   refreshWatch(true);
   db.collection('meta').onSnapshot(s=>{S.ok.meta=true;for(const d of s.docs){const v=d.data();if(d.id==='race')S.race=v;if(d.id==='profile'){S.profile=v;applyZones();paintMe()}if(d.id==='goal')S.goal=v;if(d.id==='gear')S.gear=v.checked||{};if(d.id==='game')S.game=v}if(!s.docs.some(d=>d.id==='goal'))S.goal=null;if(!s.docs.some(d=>d.id==='profile')&&S.profile){S.profile=null;applyZones();paintMe()}countdown();ready('meta')},()=>{S.ok.meta=false;ready('meta')});
 })();
